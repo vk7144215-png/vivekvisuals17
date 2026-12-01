@@ -429,11 +429,11 @@
             title: "YouTube Thumbnails",
             desc: "A collection of high-performing thumbnails designed to maximize clicks.",
             images: [
-                "https://plain-apac-prod-public.komododecks.com/202609/02/AQObwcVXw5OCuA1Ayv7i/image.jpg",
-                "https://plain-apac-prod-public.komododecks.com/202609/02/WZulWOGGyUBoOfDsXIhM/image.jpg",
-                "https://plain-apac-prod-public.komododecks.com/202609/02/QxVmQTZg1CJLHy4WAgcT/image.jpg",
-                "https://plain-apac-prod-public.komododecks.com/202609/02/KsO6ZjIFT8dtQPd3Uilh/image.jpg",
-                "https://plain-apac-prod-public.komododecks.com/202609/02/VT2f1h8xCwaZubdHPpUa/image.jpg"
+                "assets/thumbnails/yt-1.jpg",
+                "assets/thumbnails/yt-2.jpg",
+                "assets/thumbnails/yt-3.jpg",
+                "assets/thumbnails/yt-4.jpg",
+                "assets/thumbnails/yt-5.jpg"
             ]
         },
         "sm-design-card": {
@@ -529,6 +529,9 @@
             panzoomInstance.dispose();
             panzoomInstance = null;
         }
+        if (viewerImage) {
+            viewerImage.style.transform = "";
+        }
     }
 
     let panzoomLoading = false;
@@ -536,6 +539,7 @@
         if (!viewerImage || !galleryViewerModal || !galleryViewerModal.classList.contains("active")) return;
         if (typeof panzoom !== "undefined") {
             if (panzoomInstance) panzoomInstance.dispose();
+            viewerImage.style.transform = "";
             panzoomInstance = panzoom(viewerImage, {
                 maxZoom: 5,
                 minZoom: 1,
@@ -556,22 +560,31 @@
     function openViewer(index) {
         if (!currentGalleryKey || !viewerImage) return;
         const images = galleriesData[currentGalleryKey].images;
+        if (panzoomInstance) {
+            panzoomInstance.dispose();
+            panzoomInstance = null;
+        }
+        viewerImage.style.transform = "";
         viewerImage.style.opacity = "0";
-        setTimeout(() => {
-            viewerImage.src = images[index];
-            viewerCurrent.textContent = String(index + 1);
-            openModal(galleryViewerModal);
+        viewerCurrent.textContent = String(index + 1);
+        openModal(galleryViewerModal);
 
+        const reveal = () => {
+            viewerImage.style.opacity = "1";
             initPanzoomOnViewer();
+        };
 
-            if (index + 1 < images.length && preloadImage) {
-                preloadImage.src = images[index + 1];
-            }
+        viewerImage.onload = reveal;
+        viewerImage.onerror = reveal;
+        viewerImage.src = images[index];
+        if (viewerImage.complete && viewerImage.naturalWidth > 0) {
+            reveal();
+        }
 
-            setTimeout(() => {
-                viewerImage.style.opacity = "1";
-            }, 40);
-        }, 120);
+        if (preloadImage) {
+            const nextIdx = (index + 1) % images.length;
+            preloadImage.src = images[nextIdx];
+        }
     }
 
     function openGallery(key) {
@@ -584,8 +597,8 @@
         viewerTotal.textContent = String(data.images.length);
 
         galleryGrid.innerHTML = data.images.map((src, index) => `
-            <div class="gallery-item cinematic-reveal" style="animation-delay: ${(index % 4) * 0.07}s" data-index="${index}">
-                <img src="${src}" alt="${data.title} ${index + 1}" loading="lazy" decoding="async">
+            <div class="gallery-item" data-index="${index}" role="button" tabindex="0">
+                <img src="${src}" alt="${data.title} ${index + 1}" decoding="async">
                 <div class="gallery-item-overlay">
                     <svg class="ico"><use href="#i-zoom"/></svg> View Full
                 </div>
@@ -593,13 +606,99 @@
         `).join("");
 
         galleryGrid.querySelectorAll(".gallery-item").forEach((item) => {
-            item.addEventListener("click", () => {
+            const openItem = () => {
                 currentGalleryIndex = parseInt(item.getAttribute("data-index"), 10) || 0;
                 openViewer(currentGalleryIndex);
+            };
+            item.addEventListener("click", openItem);
+            item.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openItem();
+                }
             });
         });
 
         openModal(thumbnailGalleryModal);
+    }
+
+    // Auto-rotating YouTube Thumbnail Preview (One-by-One) + Preload for Instant Open
+    const ytThumbCard = document.getElementById("yt-thumbnails-card");
+    const ytSlideA = document.getElementById("ytSlideA");
+    const ytSlideB = document.getElementById("ytSlideB");
+    const ytPreviewDots = document.getElementById("ytPreviewDots");
+    const ytThumbCountBadge = document.getElementById("ytThumbCountBadge");
+    const ytImages = galleriesData["yt-thumbnails-card"] ? galleriesData["yt-thumbnails-card"].images : [];
+
+    if (ytThumbCard && ytSlideA && ytSlideB && ytImages.length > 0) {
+        if (ytThumbCountBadge) {
+            ytThumbCountBadge.textContent = `${ytImages.length} Thumbnails`;
+        }
+        if (ytPreviewDots) {
+            ytPreviewDots.innerHTML = ytImages.map((_, i) => `<span class="yt-preview-dot${i === 0 ? " active" : ""}"></span>`).join("");
+        }
+
+        // Preload thumbnails quietly so opening gallery is instantaneous
+        const preloadYtThumbs = () => {
+            ytImages.forEach((src) => {
+                const img = new Image();
+                img.decoding = "async";
+                img.src = src;
+            });
+        };
+        if (document.readyState === "complete") {
+            preloadYtThumbs();
+        } else {
+            window.addEventListener("load", preloadYtThumbs, { once: true });
+        }
+
+        if (!prefersReducedMotion && ytImages.length > 1) {
+            let ytIdx = 0;
+            let showingA = true;
+            let ytPaused = false;
+            let ytVisible = true;
+
+            const advanceYtSlide = () => {
+                if (ytPaused || !ytVisible || document.body.classList.contains("modal-open")) return;
+                ytIdx = (ytIdx + 1) % ytImages.length;
+                const incoming = showingA ? ytSlideB : ytSlideA;
+                const outgoing = showingA ? ytSlideA : ytSlideB;
+
+                const commitSwap = () => {
+                    incoming.classList.add("is-active");
+                    outgoing.classList.remove("is-active");
+                    showingA = !showingA;
+                    if (ytPreviewDots) {
+                        Array.from(ytPreviewDots.children).forEach((d, i) => {
+                            d.classList.toggle("active", i === ytIdx);
+                        });
+                    }
+                };
+
+                if (incoming.getAttribute("src") !== ytImages[ytIdx]) {
+                    incoming.onload = commitSwap;
+                    incoming.src = ytImages[ytIdx];
+                    if (incoming.complete && incoming.naturalWidth > 0) {
+                        incoming.onload = null;
+                        commitSwap();
+                    }
+                } else {
+                    commitSwap();
+                }
+            };
+
+            ytThumbCard.addEventListener("mouseenter", () => { ytPaused = true; });
+            ytThumbCard.addEventListener("mouseleave", () => { ytPaused = false; });
+
+            if ("IntersectionObserver" in window) {
+                const visObs = new IntersectionObserver((entries) => {
+                    entries.forEach((en) => { ytVisible = en.isIntersecting; });
+                }, { threshold: 0.1 });
+                visObs.observe(ytThumbCard);
+            }
+
+            setInterval(advanceYtSlide, 2500);
+        }
     }
 
     if (galleryGrid) {
@@ -625,17 +724,15 @@
     const nextImage = () => {
         if (!currentGalleryKey) return;
         const len = galleriesData[currentGalleryKey].images.length;
-        if (currentGalleryIndex < len - 1) {
-            currentGalleryIndex++;
-            openViewer(currentGalleryIndex);
-        }
+        currentGalleryIndex = (currentGalleryIndex + 1) % len;
+        openViewer(currentGalleryIndex);
     };
 
     const prevImage = () => {
-        if (currentGalleryIndex > 0) {
-            currentGalleryIndex--;
-            openViewer(currentGalleryIndex);
-        }
+        if (!currentGalleryKey) return;
+        const len = galleriesData[currentGalleryKey].images.length;
+        currentGalleryIndex = (currentGalleryIndex - 1 + len) % len;
+        openViewer(currentGalleryIndex);
     };
 
     if (viewerNextBtn) viewerNextBtn.addEventListener("click", (e) => { e.stopPropagation(); nextImage(); });
