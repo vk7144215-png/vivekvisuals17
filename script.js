@@ -1,370 +1,428 @@
-const canvas = document.getElementById("video-canvas");
-const context = canvas.getContext("2d");
+// script.js - VIVEKVISUALS High-Performance Interactive Engine
 
-// We have frames from 0 to 239 (240 frames total)
-const frameCount = 240;
-const currentFrame = (index) =>
-    `all_video_frames/frame_${index.toString().padStart(4, "0")}.jpg`;
+(() => {
+    "use strict";
 
-const images = [];
+    // ==========================================
+    // 1. ZERO-LAG SCROLL BACKGROUND CANVAS
+    // ==========================================
+    const canvas = document.getElementById("video-canvas");
+    const context = canvas ? canvas.getContext("2d", { alpha: false }) : null;
+    const FRAME_COUNT = 60;
+    const framePath = (index) => `assets/frames/frame_${index.toString().padStart(2, "0")}.jpg`;
+    const frames = new Array(FRAME_COUNT);
+    const loadedFlags = new Array(FRAME_COUNT).fill(false);
 
-// Preload all images to ensure smooth playback without network delays during scroll
-for (let i = 0; i < frameCount; i++) {
-    const img = new Image();
-    img.src = currentFrame(i);
-    
-    // Draw the first frame as soon as it's loaded
-    if (i === 0) {
-        img.onload = () => {
-            renderImage(img);
-        };
-    }
-    images.push(img);
-}
+    let canvasWidth = 0;
+    let canvasHeight = 0;
+    let maxScrollTop = 1;
+    let currentFrameIndex = 0;
+    let drawnFrameIndex = -1;
 
-// Function to render an image onto the canvas, mimicking "object-fit: cover"
-function renderImage(img) {
-    if (!img || !img.complete) return;
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const saveData = Boolean(navigator.connection && navigator.connection.saveData);
 
-    // Set internal canvas resolution to match the screen
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    function syncCanvasSize() {
+        if (!canvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+        const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+        const h = Math.max(1, Math.floor(window.innerHeight * dpr));
 
-    const canvasRatio = canvas.width / canvas.height;
-    const imgRatio = img.width / img.height;
-
-    let drawWidth = canvas.width;
-    let drawHeight = canvas.height;
-    let offsetX = 0;
-    let offsetY = 0;
-
-    // "Cover" logic
-    if (canvasRatio > imgRatio) {
-        drawHeight = canvas.width / imgRatio;
-        offsetY = (canvas.height - drawHeight) / 2;
-    } else {
-        drawWidth = canvas.height * imgRatio;
-        offsetX = (canvas.width - drawWidth) / 2;
-    }
-
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
-}
-
-// Keep track of current frame to redraw on resize
-let currentFrameIndex = 0;
-
-// Re-render current frame on window resize to maintain aspect ratio
-window.addEventListener("resize", () => {
-    if (images[currentFrameIndex]) {
-        renderImage(images[currentFrameIndex]);
-    }
-});
-
-// Update the frame based on scroll position using requestAnimationFrame
-window.addEventListener("scroll", () => {
-    requestAnimationFrame(() => {
-        const scrollTop = document.documentElement.scrollTop;
-        const maxScrollTop = document.documentElement.scrollHeight - window.innerHeight;
-        
-        // Calculate the current progress of the scroll (0 to 1)
-        const scrollFraction = Math.max(0, Math.min(1, scrollTop / maxScrollTop));
-        
-        // Map the scroll progress to a frame index (0 to 239)
-        const frameIndex = Math.min(
-            frameCount - 1,
-            Math.floor(scrollFraction * frameCount)
-        );
-
-        // Update if frame changed
-        if (frameIndex !== currentFrameIndex) {
-            currentFrameIndex = frameIndex;
-            renderImage(images[currentFrameIndex]);
+        if (w !== canvasWidth || h !== canvasHeight) {
+            canvasWidth = w;
+            canvasHeight = h;
+            canvas.width = w;
+            canvas.height = h;
+            drawnFrameIndex = -1;
         }
-    });
-});
+        maxScrollTop = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    }
 
-// Accordion Logic for Services Section
-document.addEventListener("DOMContentLoaded", () => {
-    const accordions = document.querySelectorAll('.accordion-header');
+    function renderFrame(index) {
+        if (!context || !canvas) return;
+        const img = frames[index];
+        if (!img || !img.complete || img.naturalWidth === 0) return;
 
-    accordions.forEach(accordion => {
-        accordion.addEventListener('click', () => {
-            const parent = accordion.parentElement;
-            const content = parent.querySelector('.accordion-content');
-            
-            // Close other accordions
-            document.querySelectorAll('.accordion').forEach(acc => {
-                if (acc !== parent && acc.classList.contains('active')) {
-                    acc.classList.remove('active');
-                    acc.querySelector('.accordion-content').style.maxHeight = null;
+        if (canvasWidth === 0 || canvasHeight === 0) {
+            syncCanvasSize();
+        }
+
+        const canvasRatio = canvasWidth / canvasHeight;
+        const imgRatio = img.naturalWidth / img.naturalHeight;
+
+        let drawWidth = canvasWidth;
+        let drawHeight = canvasHeight;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        if (canvasRatio > imgRatio) {
+            drawHeight = canvasWidth / imgRatio;
+            offsetY = (canvasHeight - drawHeight) / 2;
+        } else {
+            drawWidth = canvasHeight * imgRatio;
+            offsetX = (canvasWidth - drawWidth) / 2;
+        }
+
+        context.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+        drawnFrameIndex = index;
+    }
+
+    function findNearestLoadedFrame(target) {
+        if (loadedFlags[target]) return target;
+        for (let offset = 1; offset < FRAME_COUNT; offset++) {
+            if (target - offset >= 0 && loadedFlags[target - offset]) return target - offset;
+            if (target + offset < FRAME_COUNT && loadedFlags[target + offset]) return target + offset;
+        }
+        return -1;
+    }
+
+    function loadSingleFrame(index) {
+        return new Promise((resolve) => {
+            if (frames[index]) {
+                resolve();
+                return;
+            }
+            const img = new Image();
+            img.decoding = "async";
+            img.onload = () => {
+                loadedFlags[index] = true;
+                if (index === 0 || index === currentFrameIndex) {
+                    renderFrame(index);
+                }
+                resolve();
+            };
+            img.onerror = () => resolve();
+            img.src = framePath(index);
+            frames[index] = img;
+        });
+    }
+
+    function streamRemainingFrames() {
+        if (prefersReducedMotion || saveData) return;
+        let nextIndex = 1;
+        const BATCH_SIZE = 3;
+
+        const schedule = window.requestIdleCallback
+            ? (fn) => window.requestIdleCallback(fn, { timeout: 300 })
+            : (fn) => setTimeout(fn, 32);
+
+        function loadBatch() {
+            if (nextIndex >= FRAME_COUNT) return;
+            const batch = [];
+            for (let i = 0; i < BATCH_SIZE && nextIndex < FRAME_COUNT; i++, nextIndex++) {
+                batch.push(loadSingleFrame(nextIndex));
+            }
+            Promise.all(batch).then(() => {
+                if (nextIndex < FRAME_COUNT) {
+                    schedule(loadBatch);
                 }
             });
+        }
 
-            // Toggle active class
-            parent.classList.toggle('active');
-            
-            // Animate max-height
-            if (parent.classList.contains('active')) {
-                content.style.maxHeight = content.scrollHeight + 40 + "px"; // added 40px for padding
-            } else {
-                content.style.maxHeight = null;
+        schedule(loadBatch);
+    }
+
+    if (canvas && context) {
+        syncCanvasSize();
+        loadSingleFrame(0);
+        if (document.readyState === "complete") {
+            streamRemainingFrames();
+        } else {
+            window.addEventListener("load", streamRemainingFrames, { once: true });
+        }
+    }
+
+    // ==========================================
+    // 2. SINGLE COALESCED SCROLL & RESIZE LOOP
+    // ==========================================
+    const siteHeader = document.getElementById("siteHeader");
+    const parallaxWrappers = document.querySelectorAll(".parallax-wrapper");
+    let scrollTicking = false;
+    let resizeTimer = null;
+
+    function handleScrollFrame() {
+        scrollTicking = false;
+        const scrollY = window.scrollY || window.pageYOffset || 0;
+
+        if (siteHeader) {
+            siteHeader.classList.toggle("scrolled", scrollY > 24);
+        }
+
+        if (canvas && !prefersReducedMotion) {
+            const scrollFraction = Math.max(0, Math.min(1, scrollY / maxScrollTop));
+            const targetIndex = Math.min(FRAME_COUNT - 1, Math.floor(scrollFraction * FRAME_COUNT));
+            currentFrameIndex = targetIndex;
+
+            const readyIndex = findNearestLoadedFrame(targetIndex);
+            if (readyIndex !== -1 && readyIndex !== drawnFrameIndex) {
+                renderFrame(readyIndex);
             }
+        }
+
+        // Subtle desktop-only parallax (disabled on mobile/tablet to prevent overlap/jank)
+        if (!prefersReducedMotion && window.innerWidth > 1024 && parallaxWrappers.length > 0) {
+            parallaxWrappers.forEach((wrapper) => {
+                const speed = parseFloat(wrapper.getAttribute("data-parallax-speed")) || 0.04;
+                const yPos = Math.max(-45, Math.min(45, -(scrollY * speed)));
+                wrapper.style.transform = `translate3d(0, ${yPos}px, 0)`;
+            });
+        }
+    }
+
+    window.addEventListener("scroll", () => {
+        if (!scrollTicking) {
+            scrollTicking = true;
+            requestAnimationFrame(handleScrollFrame);
+        }
+    }, { passive: true });
+
+    window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            syncCanvasSize();
+            const readyIndex = findNearestLoadedFrame(currentFrameIndex);
+            if (readyIndex !== -1) {
+                renderFrame(readyIndex);
+            }
+            if (window.innerWidth <= 1024) {
+                parallaxWrappers.forEach((w) => { w.style.transform = ""; });
+            }
+            if (window.innerWidth > 1024) {
+                closeMobileMenu();
+            }
+            updateCarouselDots();
+        }, 120);
+    }, { passive: true });
+
+    // ==========================================
+    // 3. MOBILE / TABLET HAMBURGER NAVIGATION
+    // ==========================================
+    const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+
+    function closeMobileMenu() {
+        if (!mobileDrawer || !mobileMenuToggle) return;
+        mobileDrawer.classList.remove("open");
+        mobileDrawer.setAttribute("aria-hidden", "true");
+        mobileMenuToggle.setAttribute("aria-expanded", "false");
+        mobileMenuToggle.innerHTML = '<svg class="ico"><use href="#i-menu"/></svg>';
+    }
+
+    if (mobileMenuToggle && mobileDrawer) {
+        mobileMenuToggle.addEventListener("click", () => {
+            const isOpen = mobileDrawer.classList.toggle("open");
+            mobileDrawer.setAttribute("aria-hidden", String(!isOpen));
+            mobileMenuToggle.setAttribute("aria-expanded", String(isOpen));
+            mobileMenuToggle.innerHTML = isOpen
+                ? '<svg class="ico"><use href="#i-x"/></svg>'
+                : '<svg class="ico"><use href="#i-menu"/></svg>';
         });
-    });
-});
 
-// AOS Animation Injection & Initialization
-document.addEventListener("DOMContentLoaded", () => {
-    // Dynamically add 'data-aos' attributes to elements we want to animate
-    const aosTargets = document.querySelectorAll(
-        '.section-header, .project-card, .service-glass-card, .about-left, .about-text, .astat, .process-step, .test-card, .hero-title, .hero-subtitle, .hero-desc, .hero-stats'
-    );
-    
-    aosTargets.forEach((el, i) => {
-        el.setAttribute('data-aos', 'fade-up');
-        // Add a slight staggered delay based on index
-        const delay = (i % 4) * 150; 
-        el.setAttribute('data-aos-delay', delay);
-    });
-
-    // Initialize AOS
-    if (typeof AOS !== 'undefined') {
-        AOS.init({
-            duration: 800,
-            once: true,
-            offset: 50
+        mobileDrawer.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => {
+                closeMobileMenu();
+            });
         });
     }
-});
 
-// Modal Logic
-document.addEventListener("DOMContentLoaded", () => {
+    // ==========================================
+    // 4. MODAL HELPERS & ESCAPE HANDLING
+    // ==========================================
+    function syncBodyScrollLock() {
+        const anyActive = document.querySelector(".modal-overlay.active, .fullscreen-modal.active");
+        document.body.classList.toggle("modal-open", Boolean(anyActive));
+    }
 
-    // Contact Modal
+    function openModal(modal) {
+        if (!modal) return;
+        modal.classList.add("active");
+        modal.setAttribute("aria-hidden", "false");
+        syncBodyScrollLock();
+    }
+
+    function closeModal(modal) {
+        if (!modal) return;
+        modal.classList.remove("active");
+        modal.setAttribute("aria-hidden", "true");
+        syncBodyScrollLock();
+    }
+
+    // ==========================================
+    // 5. LIGHTWEIGHT REVEAL OBSERVER & STATS
+    // ==========================================
+    const revealItems = document.querySelectorAll(".reveal-item");
+    if ("IntersectionObserver" in window && !prefersReducedMotion) {
+        const revealObserver = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add("is-visible");
+                    obs.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
+
+        revealItems.forEach((el) => revealObserver.observe(el));
+
+        // Safety fallback so nothing ever remains hidden
+        setTimeout(() => {
+            revealItems.forEach((el) => el.classList.add("is-visible"));
+        }, 1600);
+    } else {
+        revealItems.forEach((el) => el.classList.add("is-visible"));
+    }
+
+    // Trust Stats Counter Animation
+    const statNumbers = document.querySelectorAll(".stat-number");
+    if (statNumbers.length > 0 && "IntersectionObserver" in window) {
+        const statsObserver = new IntersectionObserver((entries, obs) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    const target = Number(el.getAttribute("data-target")) || 0;
+                    if (prefersReducedMotion) {
+                        el.textContent = String(target);
+                        obs.unobserve(el);
+                        return;
+                    }
+                    const start = performance.now();
+                    const duration = 1100;
+
+                    function tick(now) {
+                        const progress = Math.min(1, (now - start) / duration);
+                        const eased = 1 - Math.pow(1 - progress, 3);
+                        el.textContent = String(Math.round(target * eased));
+                        if (progress < 1) {
+                            requestAnimationFrame(tick);
+                        }
+                    }
+                    requestAnimationFrame(tick);
+                    obs.unobserve(el);
+                }
+            });
+        }, { threshold: 0.35 });
+
+        statNumbers.forEach((stat) => statsObserver.observe(stat));
+    }
+
+    // ==========================================
+    // 6. CONTACT, BOOKING & KNOW MORE MODALS
+    // ==========================================
     const contactModal = document.getElementById("contactModal");
-    const contactOpenBtns = document.querySelectorAll(".cta-right .btn-white");
-    const contactCloseBtn = document.getElementById("closeContactModal");
-
-    if(contactModal) {
-        contactOpenBtns.forEach(btn => {
-            if(btn.textContent.includes("Contact")) {
-                btn.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    contactModal.classList.add("active");
-                });
-            }
+    const closeContactModal = document.getElementById("closeContactModal");
+    document.querySelectorAll(".contact-us-btn, .contact-us-trigger").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            openModal(contactModal);
         });
-
-        if(contactCloseBtn) {
-            contactCloseBtn.addEventListener("click", () => {
-                contactModal.classList.remove("active");
-            });
-        }
+    });
+    if (closeContactModal) {
+        closeContactModal.addEventListener("click", () => closeModal(contactModal));
     }
 
-    // Book Call Modal
     const bookCallModal = document.getElementById("bookCallModal");
-    const bookOpenBtns = document.querySelectorAll(".book-call-btn");
-    const bookCloseBtn = document.getElementById("closeBookModal");
-
-    if(bookCallModal) {
-        bookOpenBtns.forEach(btn => {
-            btn.addEventListener("click", (e) => {
-                e.preventDefault();
-                bookCallModal.classList.add("active");
-            });
+    const closeBookModal = document.getElementById("closeBookModal");
+    document.querySelectorAll(".book-call-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            closeMobileMenu();
+            closeModal(projectDetailModal);
+            openModal(bookCallModal);
         });
-
-        if(bookCloseBtn) {
-            bookCloseBtn.addEventListener("click", () => {
-                bookCallModal.classList.remove("active");
-            });
-        }
+    });
+    if (closeBookModal) {
+        closeBookModal.addEventListener("click", () => closeModal(bookCallModal));
     }
 
-    // Book A Call - Form constraints & WhatsApp Integration
+    // Book A Call date constraints & WhatsApp integration
     const bookDate = document.getElementById("bookDate");
-    if(bookDate) {
-        // Prevent selecting past dates
-        const today = new Date().toISOString().split('T')[0];
-        bookDate.setAttribute('min', today);
-        
-        // Prevent Sundays
-        bookDate.addEventListener('input', function(e) {
+    if (bookDate) {
+        const today = new Date().toISOString().split("T")[0];
+        bookDate.setAttribute("min", today);
+        bookDate.addEventListener("input", function () {
+            if (!this.value) return;
             const day = new Date(this.value).getUTCDay();
-            if([0].includes(day)) {
-                e.preventDefault();
-                this.value = '';
-                alert('We are closed on Sundays. Please select another day.');
+            if (day === 0) {
+                this.value = "";
+                alert("We are closed on Sundays. Please select another day.");
             }
         });
     }
 
     const whatsappBtn = document.getElementById("bookViaWhatsappBtn");
-    if(whatsappBtn) {
+    if (whatsappBtn) {
         whatsappBtn.addEventListener("click", () => {
             const form = document.getElementById("bookingForm");
-            if(!form.checkValidity()) {
-                form.reportValidity();
+            if (!form || !form.checkValidity()) {
+                if (form) form.reportValidity();
                 return;
             }
-            
             const formData = new FormData(form);
-            const msg = `*New Call Booking Request*%0A%0A` +
-                        `*Name:* ${formData.get('Name')}%0A` +
-                        `*Email:* ${formData.get('Email')}%0A` +
-                        `*Phone:* ${formData.get('Phone')}%0A` +
-                        `*Company:* ${formData.get('Company') || 'N/A'}%0A` +
-                        `*Service:* ${formData.get('Service')}%0A` +
-                        `*Budget:* ${formData.get('Budget')}%0A` +
-                        `*Date:* ${formData.get('Date')}%0A` +
-                        `*Time:* ${formData.get('Time')}%0A` +
-                        `*Details:* ${formData.get('Message') || 'N/A'}`;
-            
-            const whatsappUrl = `https://wa.me/919334727613?text=${msg}`;
-            window.open(whatsappUrl, '_blank');
+            const msg =
+                `*New Call Booking Request*%0A%0A` +
+                `*Name:* ${encodeURIComponent(formData.get("Name") || "")}%0A` +
+                `*Email:* ${encodeURIComponent(formData.get("Email") || "")}%0A` +
+                `*Phone:* ${encodeURIComponent(formData.get("Phone") || "")}%0A` +
+                `*Company:* ${encodeURIComponent(formData.get("Company") || "N/A")}%0A` +
+                `*Service:* ${encodeURIComponent(formData.get("Service") || "")}%0A` +
+                `*Budget:* ${encodeURIComponent(formData.get("Budget") || "")}%0A` +
+                `*Date:* ${encodeURIComponent(formData.get("Date") || "")}%0A` +
+                `*Time:* ${encodeURIComponent(formData.get("Time") || "")}%0A` +
+                `*Details:* ${encodeURIComponent(formData.get("Message") || "N/A")}`;
+
+            window.open(`https://wa.me/919334727613?text=${msg}`, "_blank", "noopener,noreferrer");
         });
     }
 
-    // Know More About Me Modal Logic
-    const knowMoreBtns = document.querySelectorAll(".know-more-btn");
+    // Know More About Me Modal
     const knowMoreModal = document.getElementById("knowMoreModal");
     const closeKnowMoreModal = document.getElementById("closeKnowMoreModal");
     const fsBookCallBtn = document.getElementById("fsBookCallBtn");
 
-    if(knowMoreBtns.length > 0 && knowMoreModal) {
-        knowMoreBtns.forEach(btn => {
-            btn.addEventListener("click", (e) => {
-                e.preventDefault();
-                knowMoreModal.classList.add("active");
-                
-                // Re-trigger opening animations for header
-                const cinematicElements = knowMoreModal.querySelectorAll('.cinematic-reveal');
-                cinematicElements.forEach(el => {
-                    el.style.animation = 'none';
-                    el.offsetHeight; /* trigger reflow */
-                    el.style.animation = null; 
-                });
-            });
+    document.querySelectorAll(".know-more-btn").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+            e.preventDefault();
+            openModal(knowMoreModal);
         });
+    });
 
-        if(closeKnowMoreModal) {
-            closeKnowMoreModal.addEventListener("click", () => {
-                knowMoreModal.classList.remove("active");
-            });
-        }
+    if (closeKnowMoreModal) {
+        closeKnowMoreModal.addEventListener("click", () => closeModal(knowMoreModal));
     }
 
-    // Connect Book Call inside Fullscreen Modal to main Book Call Modal
-    if(fsBookCallBtn && bookCallModal) {
+    if (fsBookCallBtn && bookCallModal) {
         fsBookCallBtn.addEventListener("click", () => {
-            knowMoreModal.classList.remove("active");
-            setTimeout(() => {
-                bookCallModal.classList.add("active");
-            }, 400); // Wait for fs modal to close
+            closeModal(knowMoreModal);
+            setTimeout(() => openModal(bookCallModal), 220);
         });
     }
 
-    // Fullscreen Modal Scroll Animations (Intersection Observer)
-    const scrollRevealElements = document.querySelectorAll('.scroll-reveal');
-    const counters = document.querySelectorAll('.counter');
-    
-    // Observer specifically for elements inside the modal
-    const modalObserver = new IntersectionObserver((entries, observer) => {
-        entries.forEach(entry => {
-            if(entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-                
-                // Trigger counter animation if it's a stat block
-                if(entry.target.classList.contains('fs-stat')) {
-                    const counterEl = entry.target.querySelector('.counter');
-                    if(counterEl && !counterEl.classList.contains('counted')) {
-                        counterEl.classList.add('counted');
-                        const target = +counterEl.getAttribute('data-target');
-                        const duration = 2000; // 2 seconds
-                        const increment = target / (duration / 16); // 60fps
-                        
-                        let current = 0;
-                        const updateCounter = () => {
-                            current += increment;
-                            if(current < target) {
-                                counterEl.innerText = Math.ceil(current);
-                                requestAnimationFrame(updateCounter);
-                            } else {
-                                counterEl.innerText = target;
-                            }
-                        };
-                        updateCounter();
-                    }
-                }
-                
-                // Optional: Stop observing once revealed
-                // observer.unobserve(entry.target); 
-            }
-        });
-    }, {
-        root: document.getElementById('knowMoreModal'), // Use modal as scrolling root
-        threshold: 0.15,
-        rootMargin: "0px 0px -50px 0px"
-    });
-
-    scrollRevealElements.forEach(el => {
-        modalObserver.observe(el);
-    });
-
-    // Image Lightbox Modal Logic
-    const imageLightboxModal = document.getElementById("imageLightboxModal");
-    const closeLightboxModal = document.getElementById("closeLightboxModal");
-    const lightboxImage = document.getElementById("lightboxImage");
-    const projectCards = document.querySelectorAll(".project-card");
-
-    if (imageLightboxModal && lightboxImage) {
-        projectCards.forEach(card => {
-            // Exclude the card that opens the huge gallery
-            if (card.id !== "yt-thumbnails-card") {
-                card.addEventListener("click", () => {
-                    const imgPlaceholder = card.querySelector(".project-img-placeholder");
-                    if (imgPlaceholder) {
-                        // Get the computed background image
-                        const style = window.getComputedStyle(imgPlaceholder);
-                        const bgImage = style.getPropertyValue('background-image');
-                        
-                        // Extract URL from 'url("...")'
-                        if (bgImage && bgImage !== "none") {
-                            const urlMatch = bgImage.match(/url\(['"]?(.*?)['"]?\)/);
-                            if (urlMatch && urlMatch[1]) {
-                                lightboxImage.src = urlMatch[1];
-                                imageLightboxModal.classList.add("active");
-                            }
+    if (knowMoreModal) {
+        const modalScrollTargets = knowMoreModal.querySelectorAll(".scroll-reveal");
+        if ("IntersectionObserver" in window && !prefersReducedMotion) {
+            const modalObserver = new IntersectionObserver((entries, obs) => {
+                entries.forEach((entry) => {
+                    if (!entry.isIntersecting) return;
+                    entry.target.classList.add("is-visible");
+                    if (entry.target.classList.contains("fs-stat")) {
+                        const counterEl = entry.target.querySelector(".counter");
+                        if (counterEl && !counterEl.classList.contains("counted")) {
+                            counterEl.classList.add("counted");
+                            const target = Number(counterEl.getAttribute("data-target")) || 100;
+                            counterEl.textContent = String(target);
                         }
                     }
+                    obs.unobserve(entry.target);
                 });
-            }
-        });
+            }, { root: knowMoreModal, threshold: 0.12 });
 
-        if (closeLightboxModal) {
-            closeLightboxModal.addEventListener("click", () => {
-                imageLightboxModal.classList.remove("active");
-                setTimeout(() => {
-                    lightboxImage.src = "";
-                }, 500); // Clear after animation finishes
-            });
+            modalScrollTargets.forEach((el) => modalObserver.observe(el));
+        } else {
+            modalScrollTargets.forEach((el) => el.classList.add("is-visible"));
         }
     }
 
-    // Close on outside click for all modals (updated with lightbox)
-    const modals = document.querySelectorAll('.modal-overlay, .fullscreen-modal');
-    modals.forEach(modal => {
-        modal.addEventListener("click", (e) => {
-            if(e.target === modal || e.target.classList.contains("lightbox-content") || e.target.classList.contains("viewer-content")) {
-                modal.classList.remove("active");
-            }
-        });
-    });
-
     // ==========================================
-    // DYNAMIC GALLERIES & PANZOOM VIEWER
+    // 7. GALLERIES, PANZOOM & PROJECT MODALS
     // ==========================================
     const galleriesData = {
         "yt-thumbnails-card": {
@@ -382,7 +440,7 @@ document.addEventListener("DOMContentLoaded", () => {
             title: "Social Media Design",
             desc: "High-impact social media creatives designed to engage audiences and build brands.",
             images: [
-                "https://plain-apac-prod-public.komododecks.com/202609/02/qiAGqJN7hfmQB7pzrm7h/image.jpg", // Original poster
+                "https://plain-apac-prod-public.komododecks.com/202609/02/qiAGqJN7hfmQB7pzrm7h/image.jpg",
                 "https://plain-apac-prod-public.komododecks.com/202609/02/cC4XwXebRTkpIovlEEfN/image.jpg",
                 "https://plain-apac-prod-public.komododecks.com/202609/02/8GwihdzBo7TtI3FyvhsG/image.jpg",
                 "https://plain-apac-prod-public.komododecks.com/202609/02/dviJyfu9buB7u1rzI0Hz/image.jpg",
@@ -393,17 +451,69 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     };
 
+    const projectDetailsData = {
+        "motion-graphics-card": {
+            category: "MOTION GRAPHICS",
+            title: "Motion Graphics & Kinetic Design",
+            desc: "Custom After Effects animations, logo reveals, lower thirds, explainer sequences, and smooth 60 FPS visual transitions engineered to hold viewer attention.",
+            tags: ["After Effects", "Kinetic Typography", "Logo Animation", "Explainer Visuals"]
+        },
+        "brand-identity-card": {
+            category: "BRAND IDENTITY",
+            title: "Visual Brand Identity Systems",
+            desc: "Cohesive brand identities built for modern creators and businesses — spanning color systems, typography hierarchy, channel branding, and launch assets.",
+            tags: ["Visual Identity", "Channel Branding", "Brand Guidelines", "Typography"]
+        },
+        "ad-creatives-card": {
+            category: "ADVERTISING CREATIVES",
+            title: "Performance & Ad Creatives",
+            desc: "Scroll-stopping campaign creatives designed for Meta, YouTube, and Instagram ads — focused on clear hierarchy, strong hooks, and conversion.",
+            tags: ["Ad Creatives", "Social Campaigns", "High-CTR Hooks", "Product Showcase"]
+        }
+    };
+
+    const projectDetailModal = document.getElementById("projectDetailModal");
+    const closeProjectDetailModal = document.getElementById("closeProjectDetailModal");
+    const pdCategory = document.getElementById("pdCategory");
+    const pdTitle = document.getElementById("pdTitle");
+    const pdDesc = document.getElementById("pdDesc");
+    const pdHighlights = document.getElementById("pdHighlights");
+
+    Object.keys(projectDetailsData).forEach((id) => {
+        const card = document.getElementById(id);
+        if (!card) return;
+        const trigger = () => {
+            const info = projectDetailsData[id];
+            if (!info || !projectDetailModal) return;
+            pdCategory.textContent = info.category;
+            pdTitle.textContent = info.title;
+            pdDesc.textContent = info.desc;
+            pdHighlights.innerHTML = info.tags.map((t) => `<span class="pd-tag">${t}</span>`).join("");
+            openModal(projectDetailModal);
+        };
+        card.addEventListener("click", trigger);
+        card.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                trigger();
+            }
+        });
+    });
+
+    if (closeProjectDetailModal) {
+        closeProjectDetailModal.addEventListener("click", () => closeModal(projectDetailModal));
+    }
+
     let currentGalleryKey = null;
     let currentGalleryIndex = 0;
     let panzoomInstance = null;
 
-    // DOM Elements
     const thumbnailGalleryModal = document.getElementById("thumbnailGalleryModal");
     const closeGalleryModal = document.getElementById("closeGalleryModal");
     const galleryGrid = document.getElementById("galleryGrid");
     const galleryDynamicTitle = document.getElementById("galleryDynamicTitle");
     const galleryDynamicDesc = document.getElementById("galleryDynamicDesc");
-    
+
     const galleryViewerModal = document.getElementById("galleryViewerModal");
     const closeViewerModal = document.getElementById("closeViewerModal");
     const viewerImage = document.getElementById("viewerImage");
@@ -413,593 +523,644 @@ document.addEventListener("DOMContentLoaded", () => {
     const viewerPrevBtn = document.getElementById("viewerPrevBtn");
     const viewerNextBtn = document.getElementById("viewerNextBtn");
 
-    if (galleryGrid) {
-        // Add click listeners to all gallery trigger cards
-        Object.keys(galleriesData).forEach(key => {
-            const card = document.getElementById(key);
-            if (card) {
-                card.addEventListener("click", (e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    openGallery(key);
-                });
-            }
-        });
-
-        // Open Gallery Grid Modal
-        const openGallery = (key) => {
-            currentGalleryKey = key;
-            const data = galleriesData[key];
-            
-            galleryDynamicTitle.innerText = data.title;
-            galleryDynamicDesc.innerText = data.desc;
-            viewerTotal.innerText = data.images.length;
-            
-            // Clear and populate grid
-            galleryGrid.innerHTML = "";
-            data.images.forEach((src, index) => {
-                const delay = (index % 4) * 0.1; // Staggered animation
-                const itemHTML = `
-                    <div class="gallery-item cinematic-reveal" style="animation-delay: ${delay}s" data-index="${index}">
-                        <img src="${src}" alt="Thumbnail ${index + 1}" loading="lazy">
-                        <div class="gallery-item-overlay">
-                            <i class="ph ph-magnifying-glass-plus"></i> View Full
-                        </div>
-                    </div>
-                `;
-                galleryGrid.innerHTML += itemHTML;
-            });
-
-            // Re-bind click listeners for new grid items
-            const newGalleryItems = document.querySelectorAll(".gallery-item");
-            newGalleryItems.forEach(item => {
-                item.addEventListener("click", () => {
-                    currentGalleryIndex = parseInt(item.getAttribute("data-index"));
-                    openViewer(currentGalleryIndex);
-                });
-            });
-
-            thumbnailGalleryModal.classList.add("active");
-            
-            // Retrigger animations
-            const reveals = thumbnailGalleryModal.querySelectorAll('.cinematic-reveal');
-            reveals.forEach(el => {
-                el.style.animation = 'none';
-                el.offsetHeight;
-                el.style.animation = null;
-            });
-        };
-
-        // Close Gallery Modal
-        if(closeGalleryModal) {
-            closeGalleryModal.addEventListener("click", () => {
-                thumbnailGalleryModal.classList.remove("active");
-            });
+    function closeViewer() {
+        closeModal(galleryViewerModal);
+        if (panzoomInstance) {
+            panzoomInstance.dispose();
+            panzoomInstance = null;
         }
+    }
 
-        // Open Viewer Lightbox
-        const openViewer = (index) => {
-            if (!currentGalleryKey) return;
-            const images = galleriesData[currentGalleryKey].images;
-            
-            viewerImage.style.opacity = '0';
+    let panzoomLoading = false;
+    function initPanzoomOnViewer() {
+        if (!viewerImage || !galleryViewerModal || !galleryViewerModal.classList.contains("active")) return;
+        if (typeof panzoom !== "undefined") {
+            if (panzoomInstance) panzoomInstance.dispose();
+            panzoomInstance = panzoom(viewerImage, {
+                maxZoom: 5,
+                minZoom: 1,
+                bounds: true,
+                boundsPadding: 0.1
+            });
+            return;
+        }
+        if (panzoomLoading) return;
+        panzoomLoading = true;
+        const s = document.createElement("script");
+        s.src = "https://unpkg.com/panzoom@9.4.0/dist/panzoom.min.js";
+        s.async = true;
+        s.onload = () => initPanzoomOnViewer();
+        document.head.appendChild(s);
+    }
+
+    function openViewer(index) {
+        if (!currentGalleryKey || !viewerImage) return;
+        const images = galleriesData[currentGalleryKey].images;
+        viewerImage.style.opacity = "0";
+        setTimeout(() => {
+            viewerImage.src = images[index];
+            viewerCurrent.textContent = String(index + 1);
+            openModal(galleryViewerModal);
+
+            initPanzoomOnViewer();
+
+            if (index + 1 < images.length && preloadImage) {
+                preloadImage.src = images[index + 1];
+            }
+
             setTimeout(() => {
-                viewerImage.src = images[index];
-                viewerCurrent.innerText = index + 1;
-                galleryViewerModal.classList.add("active");
-                // Reset or Initialize PanZoom
-                if (typeof panzoom !== 'undefined') {
-                    if (panzoomInstance) panzoomInstance.dispose();
-                    panzoomInstance = panzoom(viewerImage, {
-                        maxZoom: 5,
-                        minZoom: 1,
-                        bounds: true,
-                        boundsPadding: 0.1
-                    });
-                }
-                
-                // Preload next image
-                if(index + 1 < images.length) {
-                    preloadImage.src = images[index + 1];
-                }
-                
-                setTimeout(() => {
-                    viewerImage.style.opacity = '1';
-                }, 50);
-            }, 150);
-        };
+                viewerImage.style.opacity = "1";
+            }, 40);
+        }, 120);
+    }
 
-        const nextImage = () => {
-            if (!currentGalleryKey) return;
-            const len = galleriesData[currentGalleryKey].images.length;
-            if (currentGalleryIndex < len - 1) {
-                currentGalleryIndex++;
+    function openGallery(key) {
+        currentGalleryKey = key;
+        const data = galleriesData[key];
+        if (!data || !galleryGrid) return;
+
+        galleryDynamicTitle.textContent = data.title;
+        galleryDynamicDesc.textContent = data.desc;
+        viewerTotal.textContent = String(data.images.length);
+
+        galleryGrid.innerHTML = data.images.map((src, index) => `
+            <div class="gallery-item cinematic-reveal" style="animation-delay: ${(index % 4) * 0.07}s" data-index="${index}">
+                <img src="${src}" alt="${data.title} ${index + 1}" loading="lazy" decoding="async">
+                <div class="gallery-item-overlay">
+                    <svg class="ico"><use href="#i-zoom"/></svg> View Full
+                </div>
+            </div>
+        `).join("");
+
+        galleryGrid.querySelectorAll(".gallery-item").forEach((item) => {
+            item.addEventListener("click", () => {
+                currentGalleryIndex = parseInt(item.getAttribute("data-index"), 10) || 0;
                 openViewer(currentGalleryIndex);
-            }
-        };
-
-        const prevImage = () => {
-            if (currentGalleryIndex > 0) {
-                currentGalleryIndex--;
-                openViewer(currentGalleryIndex);
-            }
-        };
-
-        // Button Listeners
-        if(viewerNextBtn) viewerNextBtn.addEventListener("click", (e) => { e.stopPropagation(); nextImage(); });
-        if(viewerPrevBtn) viewerPrevBtn.addEventListener("click", (e) => { e.stopPropagation(); prevImage(); });
-        if(closeViewerModal) closeViewerModal.addEventListener("click", () => {
-            galleryViewerModal.classList.remove("active");
-            if (panzoomInstance) {
-                panzoomInstance.dispose();
-                panzoomInstance = null;
-            }
+            });
         });
 
-        // Touch Swipe Navigation Variables
-        let touchstartX = 0;
-        let touchendX = 0;
-        
-        galleryViewerModal.addEventListener('touchstart', e => {
-            // Only capture swipe if we aren't pinch-zooming
-            if (e.touches.length === 1) {
-                touchstartX = e.changedTouches[0].screenX;
-            }
-        }, {passive: true});
+        openModal(thumbnailGalleryModal);
+    }
 
-        galleryViewerModal.addEventListener('touchend', e => {
-            if (e.changedTouches.length === 1) {
-                touchendX = e.changedTouches[0].screenX;
-                handleSwipe();
-            }
-        }, {passive: true});
-
-        const handleSwipe = () => {
-            const threshold = 50;
-            // Only trigger swipe if we are at base zoom (1x)
-            let isZoomed = false;
-            if (panzoomInstance) {
-                const transform = panzoomInstance.getTransform();
-                if (transform.scale > 1.05) isZoomed = true;
-            }
-            
-            if (!isZoomed) {
-                if (touchendX < touchstartX - threshold) nextImage();
-                if (touchendX > touchstartX + threshold) prevImage();
-            }
-        }
-
-        // Keyboard Navigation
-        document.addEventListener("keydown", (e) => {
-            if (galleryViewerModal.classList.contains("active")) {
-                if (e.key === "ArrowRight") nextImage();
-                if (e.key === "ArrowLeft") prevImage();
-                if (e.key === "Escape") {
-                    closeViewer();
-                }
-            } else if (thumbnailGalleryModal.classList.contains("active") && e.key === "Escape") {
-                thumbnailGalleryModal.classList.remove("active");
-            }
+    if (galleryGrid) {
+        Object.keys(galleriesData).forEach((key) => {
+            const card = document.getElementById(key);
+            if (!card) return;
+            const trigger = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openGallery(key);
+            };
+            card.addEventListener("click", trigger);
+            card.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") trigger(e);
+            });
         });
     }
 
-    // ==========================================
-    // PREMIUM PORTRAIT ANIMATIONS & PARALLAX
-    // ==========================================
-    
-    // Parallax Scroll Effect
-    const parallaxWrappers = document.querySelectorAll('.parallax-wrapper');
-    if (parallaxWrappers.length > 0) {
-        window.addEventListener('scroll', () => {
-            const scrollY = window.scrollY;
-            requestAnimationFrame(() => {
-                parallaxWrappers.forEach(wrapper => {
-                    const speed = parseFloat(wrapper.getAttribute('data-parallax-speed')) || 0.1;
-                    const yPos = -(scrollY * speed);
-                    wrapper.style.transform = `translateY(${yPos}px)`;
-                });
-            });
+    if (closeGalleryModal) {
+        closeGalleryModal.addEventListener("click", () => closeModal(thumbnailGalleryModal));
+    }
+
+    const nextImage = () => {
+        if (!currentGalleryKey) return;
+        const len = galleriesData[currentGalleryKey].images.length;
+        if (currentGalleryIndex < len - 1) {
+            currentGalleryIndex++;
+            openViewer(currentGalleryIndex);
+        }
+    };
+
+    const prevImage = () => {
+        if (currentGalleryIndex > 0) {
+            currentGalleryIndex--;
+            openViewer(currentGalleryIndex);
+        }
+    };
+
+    if (viewerNextBtn) viewerNextBtn.addEventListener("click", (e) => { e.stopPropagation(); nextImage(); });
+    if (viewerPrevBtn) viewerPrevBtn.addEventListener("click", (e) => { e.stopPropagation(); prevImage(); });
+    if (closeViewerModal) closeViewerModal.addEventListener("click", closeViewer);
+
+    if (galleryViewerModal) {
+        let touchstartX = 0;
+        galleryViewerModal.addEventListener("touchstart", (e) => {
+            if (e.touches.length === 1) touchstartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+
+        galleryViewerModal.addEventListener("touchend", (e) => {
+            if (e.changedTouches.length !== 1) return;
+            const touchendX = e.changedTouches[0].screenX;
+            let isZoomed = false;
+            if (panzoomInstance && panzoomInstance.getTransform().scale > 1.05) {
+                isZoomed = true;
+            }
+            if (!isZoomed) {
+                if (touchendX < touchstartX - 50) nextImage();
+                if (touchendX > touchstartX + 50) prevImage();
+            }
         }, { passive: true });
     }
 
-    // Cinematic Intersection Observer for Premium Portraits
-    const portraitObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('is-visible');
-            }
-        });
-    }, {
-        threshold: 0.2 // Trigger when 20% of the image is visible
-    });
-
-    const premiumReveals = document.querySelectorAll('.founder-premium-reveal, .about-premium-reveal');
-    premiumReveals.forEach(el => {
-        portraitObserver.observe(el);
-    });
-});
-
     // ==========================================
-    // CUSTOM VIDEO PLAYER LOGIC
+    // 8. MULTI-VIDEO GALLERY & ZERO-LAG PLAYER
     // ==========================================
-    const cvcPlay = document.getElementById('cvcPlay');
-    const cvcSeek = document.getElementById('cvcSeek');
-    const cvcProgressBar = document.getElementById('cvcProgressBar');
-    const cvcCurrent = document.getElementById('cvcCurrent');
-    const cvcTotal = document.getElementById('cvcTotal');
-    const cvcMute = document.getElementById('cvcMute');
-    const cvcVolume = document.getElementById('cvcVolume');
-    const cvcVolumeBar = document.getElementById('cvcVolumeBar');
-    const cvcSpeedBtn = document.getElementById('cvcSpeedBtn');
-    const cvcSpeedMenu = document.getElementById('cvcSpeedMenu');
-    const cvcFullscreen = document.getElementById('cvcFullscreen');
-    const viewerVideoEl = document.getElementById('viewerVideo');
+    const videoEditingCard = document.getElementById("video-editing-card");
+    const videoCountBadge = document.getElementById("videoCountBadge");
+    const videoGalleryModal = document.getElementById("videoGalleryModal");
+    const closeVideoGalleryModal = document.getElementById("closeVideoGalleryModal");
+    const videoFilterPills = document.getElementById("videoFilterPills");
+    const videoGalleryGrid = document.getElementById("videoGalleryGrid");
 
-    if (viewerVideoEl) {
-        // Format time in M:SS
-        const formatTime = (timeInSeconds) => {
-            const m = Math.floor(timeInSeconds / 60);
-            const s = Math.floor(timeInSeconds % 60);
-            return m + ':' + (s < 10 ? '0' : '') + s;
+    const videoStandaloneModal = document.getElementById("videoStandaloneModal");
+    const closeVideoModal = document.getElementById("closeVideoModal");
+    const standaloneVideoPlayer = document.getElementById("standaloneVideoPlayer");
+    const videoEmbedFrame = document.getElementById("videoEmbedFrame");
+    const standaloneIframePlayer = document.getElementById("standaloneIframePlayer");
+    const videoPlayerCounter = document.getElementById("videoPlayerCounter");
+    const videoPrevBtn = document.getElementById("videoPrevBtn");
+    const videoNextBtn = document.getElementById("videoNextBtn");
+    const videoMetaCat = document.getElementById("videoMetaCat");
+    const videoMetaTitle = document.getElementById("videoMetaTitle");
+    const videoMetaDesc = document.getElementById("videoMetaDesc");
+
+    const isLocalEnv = window.location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+
+    function getEffectiveVideoUrl(item) {
+        if (!isLocalEnv && item.liveUrl) return item.liveUrl;
+        return item.videoUrl || item.liveUrl || "";
+    }
+
+    const allConfiguredVideos = Array.isArray(window.VIVEK_VIDEOS) && window.VIVEK_VIDEOS.length > 0
+        ? window.VIVEK_VIDEOS
+        : [{
+            title: "Taal Se Taal Mila — Motion & Song Edit",
+            category: "Motion & Song Edit",
+            duration: "Animated Edit",
+            videoUrl: "song%20taal%20se%20taal%20mila%20animated%20by%20me.mp4",
+            thumbnail: "assets/video-poster.jpg",
+            description: "Rhythm-synced song visualization and motion graphics."
+        }];
+
+    // On live web (Netlify), skip items that only point to unpushed local assets/videos/*.mp4 without a liveUrl
+    const rawVideos = isLocalEnv
+        ? allConfiguredVideos
+        : allConfiguredVideos.filter((v) => Boolean(v.liveUrl) || !/^assets\/videos\//i.test(String(v.videoUrl || "")));
+
+    let activeVideoCategory = "All";
+    let filteredVideos = rawVideos.slice();
+    let currentVideoIndex = 0;
+
+    function escapeHtml(str) {
+        return String(str || "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    }
+
+    function extractYouTubeId(url) {
+        const patterns = [
+            /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/,
+            /[?&]v=([a-zA-Z0-9_-]{11})/
+        ];
+        for (const p of patterns) {
+            const m = String(url).match(p);
+            if (m && m[1]) return m[1];
+        }
+        return null;
+    }
+
+    function parseVideoSource(url) {
+        const cleanUrl = String(url || "").trim();
+        const ytId = extractYouTubeId(cleanUrl);
+        if (ytId) {
+            return {
+                type: "iframe",
+                embedUrl: `https://www.youtube.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1`,
+                autoThumb: `https://i.ytimg.com/vi/${ytId}/hqdefault.jpg`
+            };
+        }
+        const vimeoMatch = cleanUrl.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+        if (vimeoMatch && vimeoMatch[1]) {
+            return {
+                type: "iframe",
+                embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`,
+                autoThumb: "assets/video-poster.jpg"
+            };
+        }
+        const driveMatch = cleanUrl.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+        if (driveMatch && driveMatch[1]) {
+            return {
+                type: "iframe",
+                embedUrl: `https://drive.google.com/file/d/${driveMatch[1]}/preview`,
+                autoThumb: "assets/video-poster.jpg"
+            };
+        }
+        return {
+            type: "mp4",
+            src: cleanUrl,
+            autoThumb: "assets/video-poster.jpg"
         };
+    }
 
-        // Play / Pause
-        const togglePlay = () => {
-            if (viewerVideoEl.paused) {
-                viewerVideoEl.play();
-                cvcPlay.innerHTML = '<i class="ph-fill ph-pause"></i>';
-            } else {
-                viewerVideoEl.pause();
-                cvcPlay.innerHTML = '<i class="ph-fill ph-play"></i>';
-            }
-        };
+    function resolveVideoThumb(item) {
+        const parsed = parseVideoSource(getEffectiveVideoUrl(item));
+        if (!item.thumbnail || item.thumbnail === "auto") {
+            return parsed.autoThumb;
+        }
+        return item.thumbnail;
+    }
 
-        cvcPlay.addEventListener('click', (e) => { e.stopPropagation(); togglePlay(); });
-        
-        // Let clicking on the video container toggle play if it's a video
-        const panzoomContainer = document.getElementById('viewerPanzoomContainer');
-        panzoomContainer.addEventListener('click', (e) => {
-            if (viewerVideoEl.style.display === 'block') {
-                togglePlay();
-            }
-        });
+    if (videoCountBadge) {
+        videoCountBadge.textContent = rawVideos.length === 1 ? "1 Video" : `${rawVideos.length} Videos`;
+    }
 
-        // Time Update & Progress
-        viewerVideoEl.addEventListener('timeupdate', () => {
-            if (!viewerVideoEl.duration) return;
-            const progress = (viewerVideoEl.currentTime / viewerVideoEl.duration) * 100;
-            cvcSeek.value = progress;
-            cvcProgressBar.style.width = progress + '%';
-            cvcCurrent.innerText = formatTime(viewerVideoEl.currentTime);
-        });
+    function renderVideoFilterPills() {
+        if (!videoFilterPills) return;
+        const categories = ["All", ...new Set(rawVideos.map((v) => v.category).filter(Boolean))];
+        if (categories.length <= 2) {
+            videoFilterPills.style.display = "none";
+            return;
+        }
+        videoFilterPills.style.display = "flex";
+        videoFilterPills.innerHTML = categories.map((cat) => `
+            <button type="button" class="video-filter-pill ${cat === activeVideoCategory ? "active" : ""}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>
+        `).join("");
 
-        viewerVideoEl.addEventListener('loadedmetadata', () => {
-            cvcTotal.innerText = formatTime(viewerVideoEl.duration);
-            cvcSeek.value = 0;
-            cvcProgressBar.style.width = '0%';
-            cvcPlay.innerHTML = '<i class="ph-fill ph-play"></i>';
-        });
-
-        // Seek
-        cvcSeek.addEventListener('input', (e) => {
-            e.stopPropagation();
-            const time = (cvcSeek.value / 100) * viewerVideoEl.duration;
-            viewerVideoEl.currentTime = time;
-            cvcProgressBar.style.width = cvcSeek.value + '%';
-        });
-
-        // Mute / Unmute
-        cvcMute.addEventListener('click', (e) => {
-            e.stopPropagation();
-            viewerVideoEl.muted = !viewerVideoEl.muted;
-            if (viewerVideoEl.muted || viewerVideoEl.volume === 0) {
-                cvcMute.innerHTML = '<i class="ph-fill ph-speaker-x"></i>';
-                cvcVolume.value = 0;
-                cvcVolumeBar.style.width = '0%';
-            } else {
-                cvcMute.innerHTML = '<i class="ph-fill ph-speaker-high"></i>';
-                cvcVolume.value = viewerVideoEl.volume;
-                cvcVolumeBar.style.width = (viewerVideoEl.volume * 100) + '%';
-            }
-        });
-
-        // Volume slider
-        cvcVolume.addEventListener('input', (e) => {
-            e.stopPropagation();
-            viewerVideoEl.volume = cvcVolume.value;
-            cvcVolumeBar.style.width = (cvcVolume.value * 100) + '%';
-            viewerVideoEl.muted = cvcVolume.value == 0;
-            cvcMute.innerHTML = viewerVideoEl.muted ? '<i class="ph-fill ph-speaker-x"></i>' : '<i class="ph-fill ph-speaker-high"></i>';
-        });
-
-        // Playback Speed
-        cvcSpeedBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            cvcSpeedMenu.classList.toggle('active');
-        });
-
-        document.querySelectorAll('.cvc-speed-menu div').forEach(item => {
-            item.addEventListener('click', (e) => {
-                e.stopPropagation();
-                document.querySelectorAll('.cvc-speed-menu div').forEach(el => el.classList.remove('active'));
-                item.classList.add('active');
-                const speed = parseFloat(item.getAttribute('data-speed'));
-                viewerVideoEl.playbackRate = speed;
-                cvcSpeedBtn.innerText = speed + 'x';
-                cvcSpeedMenu.classList.remove('active');
+        videoFilterPills.querySelectorAll(".video-filter-pill").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                activeVideoCategory = btn.getAttribute("data-cat") || "All";
+                renderVideoFilterPills();
+                renderVideoGallery();
             });
-        });
-
-        // Fullscreen
-        cvcFullscreen.addEventListener('click', (e) => {
-            e.stopPropagation();
-            if (viewerVideoEl.requestFullscreen) {
-                viewerVideoEl.requestFullscreen();
-            } else if (viewerVideoEl.webkitRequestFullscreen) {
-                viewerVideoEl.webkitRequestFullscreen();
-            }
-        });
-
-        // Close menus when clicking outside
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('.cvc-speed-container')) {
-                cvcSpeedMenu.classList.remove('active');
-            }
         });
     }
 
+    function renderVideoGallery() {
+        if (!videoGalleryGrid) return;
+        filteredVideos = activeVideoCategory === "All"
+            ? rawVideos.slice()
+            : rawVideos.filter((v) => v.category === activeVideoCategory);
 
-// ==========================================
-// VIDEO EDITING STANDALONE MODAL LOGIC
-// ==========================================
-const videoEditingCard = document.getElementById('video-editing-card');
-const videoStandaloneModal = document.getElementById('videoStandaloneModal');
-const closeVideoModal = document.getElementById('closeVideoModal');
-const standaloneVideoPlayer = document.getElementById('standaloneVideoPlayer');
+        videoGalleryGrid.innerHTML = filteredVideos.map((item, idx) => {
+            const thumb = resolveVideoThumb(item);
+            const durHtml = item.duration ? `<span class="video-duration-pill">${escapeHtml(item.duration)}</span>` : "";
+            return `
+                <article class="video-card-item cinematic-reveal" style="animation-delay: ${(idx % 3) * 0.06}s" data-vindex="${idx}" role="button" tabindex="0">
+                    <div class="video-thumb-wrap">
+                        <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/video-poster.jpg';">
+                        <div class="video-play-overlay"><svg class="ico ico-xl"><use href="#i-play"/></svg></div>
+                        ${durHtml}
+                    </div>
+                    <div class="video-card-body">
+                        <span class="video-card-cat">${escapeHtml(item.category || "Video Edit")}</span>
+                        <h3 class="video-card-title">${escapeHtml(item.title)}</h3>
+                        ${item.description ? `<p class="video-card-desc">${escapeHtml(item.description)}</p>` : ""}
+                    </div>
+                </article>
+            `;
+        }).join("");
 
-if (videoEditingCard && videoStandaloneModal) {
-    videoEditingCard.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        videoStandaloneModal.classList.add('active');
-        if (standaloneVideoPlayer) {
-            standaloneVideoPlayer.currentTime = 0;
-            standaloneVideoPlayer.play();
-        }
-    });
-}
-
-if (closeVideoModal) {
-    closeVideoModal.addEventListener('click', (e) => {
-        videoStandaloneModal.classList.remove('active');
-        if (standaloneVideoPlayer) standaloneVideoPlayer.pause();
-    });
-}
-
-if (videoStandaloneModal) {
-    videoStandaloneModal.addEventListener('click', (e) => {
-        if (e.target === videoStandaloneModal || e.target.classList.contains('modal-overlay') || e.target.classList.contains('viewer-content')) {
-            videoStandaloneModal.classList.remove('active');
-            if (standaloneVideoPlayer) standaloneVideoPlayer.pause();
-        }
-    });
-}
-
-// ==========================================
-// HERO INTERACTIVE SHOWCASE LOGIC
-// ==========================================
-const heroInteractiveCard = document.getElementById('heroInteractiveCard');
-const heroShowcaseModal = document.getElementById('heroShowcaseModal');
-const closeHeroShowcaseModal = document.getElementById('closeHeroShowcaseModal');
-
-if (heroInteractiveCard && heroShowcaseModal) {
-    heroInteractiveCard.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        heroShowcaseModal.classList.add('active');
-    });
-}
-
-if (closeHeroShowcaseModal) {
-    closeHeroShowcaseModal.addEventListener('click', (e) => {
-        heroShowcaseModal.classList.remove('active');
-    });
-}
-
-if (heroShowcaseModal) {
-    heroShowcaseModal.addEventListener('click', (e) => {
-        if (e.target === heroShowcaseModal || e.target.classList.contains('modal-overlay') || e.target.classList.contains('hero-showcase-content')) {
-            heroShowcaseModal.classList.remove('active');
-        }
-    });
-}
-
-// ==========================================
-// TRUST STATS COUNTER ANIMATION
-// ==========================================
-const statNumbers = document.querySelectorAll('.stat-number');
-const statsObserver = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-        if (entry.isIntersecting) {
-            const target = +entry.target.getAttribute('data-target');
-            const duration = 2000;
-            const increment = target / (duration / 16);
-            let current = 0;
-            
-            const updateCounter = () => {
-                current += increment;
-                if (current < target) {
-                    entry.target.innerText = Math.ceil(current);
-                    requestAnimationFrame(updateCounter);
-                } else {
-                    entry.target.innerText = target;
-                }
+        videoGalleryGrid.querySelectorAll(".video-card-item").forEach((card) => {
+            const openIdx = () => {
+                const idx = parseInt(card.getAttribute("data-vindex"), 10) || 0;
+                playVideoAtIndex(idx);
             };
-            updateCounter();
-            statsObserver.unobserve(entry.target);
+            card.addEventListener("click", openIdx);
+            card.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    openIdx();
+                }
+            });
+        });
+    }
+
+    function resetMediaPlayback() {
+        if (standaloneVideoPlayer) {
+            standaloneVideoPlayer.pause();
+            standaloneVideoPlayer.removeAttribute("src");
+            standaloneVideoPlayer.load();
+            standaloneVideoPlayer.style.display = "none";
         }
-    });
-}, { threshold: 0.5 });
-
-statNumbers.forEach(stat => statsObserver.observe(stat));
-
-// ==========================================
-// TESTIMONIAL CAROUSEL LOGIC
-// ==========================================
-const testimonialsTrack = document.getElementById('testimonialsTrack');
-const testimonialPrev = document.getElementById('testimonialPrev');
-const testimonialNext = document.getElementById('testimonialNext');
-
-if (testimonialsTrack && testimonialPrev && testimonialNext) {
-    const scrollAmount = 400; // rough width of a card + gap
-    
-    testimonialNext.addEventListener('click', () => {
-        testimonialsTrack.scrollBy({ left: scrollAmount, behavior: 'smooth' });
-    });
-    
-    testimonialPrev.addEventListener('click', () => {
-        testimonialsTrack.scrollBy({ left: -scrollAmount, behavior: 'smooth' });
-    });
-}
-
-// ==========================================
-// PREMIUM REVIEW SHOWCASE MODAL LOGIC
-// ==========================================
-const reviewCards = document.querySelectorAll('.premium-test-card');
-const reviewShowcaseModal = document.getElementById('reviewShowcaseModal');
-const closeReviewModal = document.getElementById('closeReviewModal');
-
-// Modal Elements
-const rsClientAvatar = document.getElementById('rsClientAvatar');
-const rsClientName = document.getElementById('rsClientName');
-const rsClientRole = document.getElementById('rsClientRole');
-const rsProject = document.getElementById('rsProject');
-const rsStars = document.getElementById('rsStars');
-const rsFullReview = document.getElementById('rsFullReview');
-
-reviewCards.forEach(card => {
-    card.addEventListener('click', () => {
-        // Extract data
-        const name = card.querySelector('.client-name').innerText;
-        const role = card.querySelector('.client-role').innerText;
-        const avatarSrc = card.querySelector('.client-avatar').src || card.querySelector('.client-avatar').innerHTML; 
-        const isPlaceholder = card.querySelector('.placeholder-avatar');
-        
-        const fullReviewText = card.getAttribute('data-full-review');
-        const projectType = card.getAttribute('data-project');
-        
-        // Populate Modal
-        rsClientName.innerText = name;
-        rsClientRole.innerText = role;
-        rsProject.innerText = projectType;
-        
-        if (isPlaceholder) {
-            rsClientAvatar.style.display = 'none'; // Fallback for pure icon placeholders
-        } else {
-            rsClientAvatar.style.display = 'block';
-            rsClientAvatar.src = avatarSrc;
+        if (standaloneIframePlayer) {
+            standaloneIframePlayer.src = "";
         }
-
-        // Generate 5 Animated Stars with delays
-        rsStars.innerHTML = '';
-        for (let i = 0; i < 5; i++) {
-            const star = document.createElement('i');
-            star.className = 'ph-fill ph-star';
-            star.style.animationDelay = (0.3 + (i * 0.1)) + 's';
-            rsStars.appendChild(star);
+        if (videoEmbedFrame) {
+            videoEmbedFrame.style.display = "none";
         }
+    }
 
-        // Generate Line-by-line staggered text
-        rsFullReview.innerHTML = '';
-        const sentences = fullReviewText.split('. ');
-        sentences.forEach((sentence, index) => {
-            if (sentence.trim().length > 0) {
-                const span = document.createElement('span');
-                span.className = 'rs-line';
-                span.style.animationDelay = (0.5 + (index * 0.15)) + 's';
-                span.innerText = sentence + (index === sentences.length -1 ? '' : '. ');
-                rsFullReview.appendChild(span);
+    function playVideoAtIndex(index) {
+        if (!videoStandaloneModal || filteredVideos.length === 0) return;
+        currentVideoIndex = Math.max(0, Math.min(filteredVideos.length - 1, index));
+        const item = filteredVideos[currentVideoIndex];
+        const parsed = parseVideoSource(getEffectiveVideoUrl(item));
+
+        resetMediaPlayback();
+
+        if (videoPlayerCounter) {
+            videoPlayerCounter.textContent = `${currentVideoIndex + 1} / ${filteredVideos.length}`;
+        }
+        if (videoPrevBtn) videoPrevBtn.style.display = filteredVideos.length > 1 ? "flex" : "none";
+        if (videoNextBtn) videoNextBtn.style.display = filteredVideos.length > 1 ? "flex" : "none";
+
+        if (videoMetaCat) videoMetaCat.textContent = item.category || "Video Editing";
+        if (videoMetaTitle) videoMetaTitle.textContent = item.title || "";
+        if (videoMetaDesc) videoMetaDesc.textContent = item.description || "";
+
+        if (parsed.type === "iframe" && videoEmbedFrame && standaloneIframePlayer) {
+            videoEmbedFrame.style.display = "block";
+            standaloneIframePlayer.src = parsed.embedUrl;
+        } else if (standaloneVideoPlayer) {
+            standaloneVideoPlayer.poster = resolveVideoThumb(item);
+            standaloneVideoPlayer.src = parsed.src;
+            standaloneVideoPlayer.style.display = "block";
+            const playPromise = standaloneVideoPlayer.play();
+            if (playPromise && typeof playPromise.catch === "function") {
+                playPromise.catch(() => {});
             }
+        }
+
+        openModal(videoStandaloneModal);
+    }
+
+    function closeStandaloneVideo() {
+        resetMediaPlayback();
+        closeModal(videoStandaloneModal);
+    }
+
+    if (videoPrevBtn) {
+        videoPrevBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const prevIdx = currentVideoIndex > 0 ? currentVideoIndex - 1 : filteredVideos.length - 1;
+            playVideoAtIndex(prevIdx);
+        });
+    }
+
+    if (videoNextBtn) {
+        videoNextBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const nextIdx = currentVideoIndex < filteredVideos.length - 1 ? currentVideoIndex + 1 : 0;
+            playVideoAtIndex(nextIdx);
+        });
+    }
+
+    if (videoEditingCard) {
+        const openVideoShowcase = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (videoGalleryModal && videoGalleryGrid) {
+                activeVideoCategory = "All";
+                renderVideoFilterPills();
+                renderVideoGallery();
+                openModal(videoGalleryModal);
+            } else {
+                playVideoAtIndex(0);
+            }
+        };
+        videoEditingCard.addEventListener("click", openVideoShowcase);
+        videoEditingCard.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") openVideoShowcase(e);
+        });
+    }
+
+    if (closeVideoGalleryModal) {
+        closeVideoGalleryModal.addEventListener("click", () => closeModal(videoGalleryModal));
+    }
+
+    if (closeVideoModal) {
+        closeVideoModal.addEventListener("click", closeStandaloneVideo);
+    }
+
+    // ==========================================
+    // 9. HERO INTERACTIVE SHOWCASE MODAL
+    // ==========================================
+    const heroInteractiveCard = document.getElementById("heroInteractiveCard");
+    const heroShowcaseModal = document.getElementById("heroShowcaseModal");
+    const closeHeroShowcaseModal = document.getElementById("closeHeroShowcaseModal");
+
+    if (heroInteractiveCard && heroShowcaseModal) {
+        const openHeroShowcase = (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openModal(heroShowcaseModal);
+        };
+        heroInteractiveCard.addEventListener("click", openHeroShowcase);
+        heroInteractiveCard.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") openHeroShowcase(e);
+        });
+    }
+
+    if (closeHeroShowcaseModal) {
+        closeHeroShowcaseModal.addEventListener("click", () => closeModal(heroShowcaseModal));
+    }
+
+    // ==========================================
+    // 10. TESTIMONIAL CAROUSEL & REVIEW MODAL
+    // ==========================================
+    const testimonialsTrack = document.getElementById("testimonialsTrack");
+    const testimonialPrev = document.getElementById("testimonialPrev");
+    const testimonialNext = document.getElementById("testimonialNext");
+    const testimonialDots = document.getElementById("testimonialDots");
+    const reviewCards = document.querySelectorAll(".premium-test-card");
+
+    function getCarouselStep() {
+        if (!testimonialsTrack || reviewCards.length === 0) return 360;
+        const cardWidth = reviewCards[0].getBoundingClientRect().width;
+        return cardWidth + 24;
+    }
+
+    function getVisibleCount() {
+        if (window.innerWidth <= 640) return 1;
+        if (window.innerWidth <= 1024) return 2;
+        return 3;
+    }
+
+    function updateCarouselDots() {
+        if (!testimonialsTrack || !testimonialDots || reviewCards.length === 0) return;
+        const visible = getVisibleCount();
+        const pageCount = Math.max(1, reviewCards.length - visible + 1);
+        const step = getCarouselStep();
+        const currentPage = Math.min(pageCount - 1, Math.max(0, Math.round(testimonialsTrack.scrollLeft / step)));
+
+        if (testimonialDots.children.length !== pageCount) {
+            testimonialDots.innerHTML = "";
+            for (let i = 0; i < pageCount; i++) {
+                const dot = document.createElement("button");
+                dot.type = "button";
+                dot.className = "dot" + (i === currentPage ? " active" : "");
+                dot.setAttribute("aria-label", `Go to testimonial ${i + 1}`);
+                dot.addEventListener("click", () => {
+                    testimonialsTrack.scrollTo({ left: i * getCarouselStep(), behavior: "smooth" });
+                });
+                testimonialDots.appendChild(dot);
+            }
+        } else {
+            Array.from(testimonialDots.children).forEach((dot, i) => {
+                dot.classList.toggle("active", i === currentPage);
+            });
+        }
+    }
+
+    if (testimonialsTrack && testimonialPrev && testimonialNext) {
+        updateCarouselDots();
+
+        testimonialNext.addEventListener("click", () => {
+            testimonialsTrack.scrollBy({ left: getCarouselStep(), behavior: "smooth" });
         });
 
-        // Open Modal
-        reviewShowcaseModal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    });
-});
+        testimonialPrev.addEventListener("click", () => {
+            testimonialsTrack.scrollBy({ left: -getCarouselStep(), behavior: "smooth" });
+        });
 
-if (closeReviewModal) {
-    closeReviewModal.addEventListener('click', () => {
-        reviewShowcaseModal.classList.remove('active');
-        document.body.style.overflow = 'auto';
-    });
-}
+        let trackScrollTimer = null;
+        testimonialsTrack.addEventListener("scroll", () => {
+            clearTimeout(trackScrollTimer);
+            trackScrollTimer = setTimeout(updateCarouselDots, 60);
+        }, { passive: true });
+    }
 
-if (reviewShowcaseModal) {
-    reviewShowcaseModal.addEventListener('click', (e) => {
-        if (e.target === reviewShowcaseModal || e.target.classList.contains('modal-overlay') || e.target.classList.contains('review-showcase-container')) {
-            reviewShowcaseModal.classList.remove('active');
-            document.body.style.overflow = 'auto';
-        }
-    });
-}
+    // Review Showcase Modal
+    const reviewShowcaseModal = document.getElementById("reviewShowcaseModal");
+    const closeReviewModal = document.getElementById("closeReviewModal");
+    const rsClientAvatar = document.getElementById("rsClientAvatar");
+    const rsClientName = document.getElementById("rsClientName");
+    const rsClientRole = document.getElementById("rsClientRole");
+    const rsProject = document.getElementById("rsProject");
+    const rsStars = document.getElementById("rsStars");
+    const rsFullReview = document.getElementById("rsFullReview");
 
-/* ========================================= */
-/* NAVIGATION SCROLL & ACTIVE STATE          */
-/* ========================================= */
-document.addEventListener('DOMContentLoaded', () => {
-    // 1. Smooth Scrolling for Navigation Links
-    const navLinks = document.querySelectorAll('.nav-links a, .footer-col a');
-    
-    navLinks.forEach(link => {
-        link.addEventListener('click', function(e) {
-            const targetId = this.getAttribute('href');
-            
-            // Only act on internal section links
-            if (targetId && targetId.startsWith('#') && targetId.length > 1) {
-                const targetSection = document.querySelector(targetId);
-                if (targetSection) {
-                    e.preventDefault();
-                    
-                    // Offset by 80px to account for any fixed headers if present
-                    const offsetTop = targetSection.getBoundingClientRect().top + window.scrollY - 80;
-                    
-                    window.scrollTo({
-                        top: offsetTop,
-                        behavior: 'smooth'
-                    });
+    reviewCards.forEach((card) => {
+        card.addEventListener("click", () => {
+            const name = card.querySelector(".client-name").textContent;
+            const role = card.querySelector(".client-role").textContent;
+            const avatarEl = card.querySelector(".client-avatar");
+            const fullReviewText = card.getAttribute("data-full-review") || "";
+            const projectType = card.getAttribute("data-project") || "";
+
+            rsClientName.textContent = name;
+            rsClientRole.textContent = role;
+            rsProject.textContent = projectType;
+
+            if (avatarEl && avatarEl.src) {
+                rsClientAvatar.style.display = "block";
+                rsClientAvatar.src = avatarEl.src;
+            } else {
+                rsClientAvatar.style.display = "none";
+            }
+
+            rsStars.innerHTML = "";
+            for (let i = 0; i < 5; i++) {
+                const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                svg.setAttribute("class", "ico ico-fill");
+                const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+                use.setAttribute("href", "#i-star");
+                svg.appendChild(use);
+                rsStars.appendChild(svg);
+            }
+
+            rsFullReview.innerHTML = "";
+            const sentences = fullReviewText.split(". ");
+            sentences.forEach((sentence, index) => {
+                if (sentence.trim().length > 0) {
+                    const span = document.createElement("span");
+                    span.className = "rs-line";
+                    span.textContent = sentence + (index === sentences.length - 1 ? "" : ". ");
+                    rsFullReview.appendChild(span);
+                }
+            });
+
+            openModal(reviewShowcaseModal);
+        });
+    });
+
+    if (closeReviewModal) {
+        closeReviewModal.addEventListener("click", () => closeModal(reviewShowcaseModal));
+    }
+
+    // ==========================================
+    // 11. BACKDROP CLICK & GLOBAL ESCAPE KEY
+    // ==========================================
+    document.querySelectorAll(".modal-overlay, .fullscreen-modal").forEach((modal) => {
+        modal.addEventListener("click", (e) => {
+            if (
+                e.target === modal ||
+                e.target.classList.contains("lightbox-content") ||
+                e.target.classList.contains("viewer-content") ||
+                e.target.classList.contains("review-showcase-container") ||
+                e.target.classList.contains("hero-showcase-content")
+            ) {
+                if (modal === galleryViewerModal) {
+                    closeViewer();
+                } else if (modal === videoStandaloneModal) {
+                    closeStandaloneVideo();
+                } else {
+                    closeModal(modal);
                 }
             }
         });
     });
 
-    // 2. Active State Observer on Scroll
-    // Observe sections and footer
-    const sections = document.querySelectorAll('section[id], footer[id]');
-    
-    const observerOptions = {
-        root: null,
-        rootMargin: '-20% 0px -70% 0px', // Trigger when section is roughly in the middle of the viewport
-        threshold: 0
-    };
+    document.addEventListener("keydown", (e) => {
+        if (videoStandaloneModal && videoStandaloneModal.classList.contains("active")) {
+            if (e.key === "ArrowRight" && filteredVideos.length > 1) {
+                playVideoAtIndex(currentVideoIndex < filteredVideos.length - 1 ? currentVideoIndex + 1 : 0);
+            }
+            if (e.key === "ArrowLeft" && filteredVideos.length > 1) {
+                playVideoAtIndex(currentVideoIndex > 0 ? currentVideoIndex - 1 : filteredVideos.length - 1);
+            }
+            if (e.key === "Escape") closeStandaloneVideo();
+            return;
+        }
+        if (galleryViewerModal && galleryViewerModal.classList.contains("active")) {
+            if (e.key === "ArrowRight") nextImage();
+            if (e.key === "ArrowLeft") prevImage();
+            if (e.key === "Escape") closeViewer();
+            return;
+        }
+        if (e.key === "Escape") {
+            closeMobileMenu();
+            const activeModal = document.querySelector(".fullscreen-modal.active, .modal-overlay.active");
+            if (activeModal) closeModal(activeModal);
+        }
+    });
 
-    const sectionObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const currentId = entry.target.getAttribute('id');
-                
-                // Update active state across all navigation links
-                document.querySelectorAll('.nav-links a, .footer-col a').forEach(link => {
-                    link.classList.remove('active');
-                    if (link.getAttribute('href') === '#' + currentId) {
-                        link.classList.add('active');
-                    }
+    // ==========================================
+    // 12. SMOOTH SECTION NAVIGATION & ACTIVE LINK
+    // ==========================================
+    const navAnchorLinks = document.querySelectorAll('.nav-links a[href^="#"], .mobile-drawer a[href^="#"], .footer-col a[href^="#"]');
+    navAnchorLinks.forEach((link) => {
+        link.addEventListener("click", function (e) {
+            const targetId = this.getAttribute("href");
+            if (!targetId || targetId === "#" || !targetId.startsWith("#")) return;
+            const targetSection = document.querySelector(targetId);
+            if (targetSection) {
+                e.preventDefault();
+                const headerOffset = siteHeader ? siteHeader.offsetHeight + 12 : 76;
+                const offsetTop = targetSection.getBoundingClientRect().top + window.scrollY - headerOffset;
+                window.scrollTo({
+                    top: Math.max(0, offsetTop),
+                    behavior: prefersReducedMotion ? "auto" : "smooth"
                 });
             }
         });
-    }, observerOptions);
-
-    sections.forEach(section => {
-        sectionObserver.observe(section);
     });
-});
+
+    const sections = document.querySelectorAll("section[id], footer[id]");
+    if ("IntersectionObserver" in window && sections.length > 0) {
+        const sectionObserver = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (!entry.isIntersecting) return;
+                const currentId = entry.target.getAttribute("id");
+                document.querySelectorAll(".nav-links a, .mobile-nav-link").forEach((link) => {
+                    link.classList.toggle("active", link.getAttribute("href") === `#${currentId}`);
+                });
+            });
+        }, { rootMargin: "-20% 0px -68% 0px", threshold: 0 });
+
+        sections.forEach((section) => sectionObserver.observe(section));
+    }
+})();

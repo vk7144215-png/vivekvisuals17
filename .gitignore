@@ -1,0 +1,6 @@
+# Keep huge local-only video files out of GitHub (100MB file limit)
+# Thumbnails (*.jpg) inside assets/videos/ remain tracked for Netlify!
+assets/videos/*.mp4
+assets/videos/*.mov
+assets/videos/*.webm
+assets/videos/*.mkv

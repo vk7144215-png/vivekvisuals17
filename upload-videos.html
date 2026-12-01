@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIVEKVISUALS — Direct Video Upload Studio</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background: #08080c; color: #f4f4f8; min-height: 100vh; padding: 26px 18px 64px; }
+        .wrap { max-width: 1100px; margin: 0 auto; }
+        .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        h1 { font-size: 1.55rem; }
+        h1 span { color: #ff6a00; }
+        .sub { color: #a9a9b8; font-size: 0.92rem; margin-top: 4px; }
+        .top-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .mode-badge { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 50px; font-size: 0.82rem; font-weight: 600; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12); color: #ccc; }
+        .mode-badge.live { background: rgba(30, 158, 82, 0.16); border-color: rgba(30, 158, 82, 0.45); color: #84e8aa; }
+        .mode-badge.offline { background: rgba(255, 166, 0, 0.14); border-color: rgba(255, 166, 0, 0.4); color: #ffd180; }
+        .grid { display: grid; grid-template-columns: 420px 1fr; gap: 24px; align-items: start; }
+        .panel { background: #121218; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 22px; }
+        .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; background: #0a0a0f; padding: 5px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); }
+        .tab-btn { padding: 10px 12px; border-radius: 9px; border: none; background: transparent; color: #a6a6b6; font-weight: 600; font-size: 0.88rem; cursor: pointer; transition: 0.2s; }
+        .tab-btn.active { background: #ff6a00; color: #fff; }
+        .drop-zone { border: 2px dashed rgba(255, 106, 0, 0.45); border-radius: 14px; padding: 24px 16px; text-align: center; cursor: pointer; background: rgba(255, 106, 0, 0.04); transition: 0.2s; margin-bottom: 14px; }
+        .drop-zone:hover, .drop-zone.dragover { border-color: #ff6a00; background: rgba(255, 106, 0, 0.1); }
+        .drop-zone strong { display: block; font-size: 0.98rem; margin-bottom: 4px; color: #fff; }
+        .drop-zone span { font-size: 0.82rem; color: #b4b4c2; }
+        .file-info { font-size: 0.82rem; margin-bottom: 12px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); display: none; line-height: 1.5; }
+        .file-info.warn { border-color: rgba(255, 179, 0, 0.5); color: #ffd479; background: rgba(255, 179, 0, 0.08); }
+        .field { margin-bottom: 13px; }
+        label { display: block; font-size: 0.83rem; color: #b9b9c7; margin-bottom: 6px; }
+        input[type="text"], textarea { width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: #0b0b10; color: #fff; font-size: 0.93rem; }
+        input[type="file"].small-file { width: 100%; padding: 8px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.14); background: #0b0b10; color: #ccc; font-size: 0.84rem; }
+        input:focus, textarea:focus { outline: none; border-color: #ff6a00; }
+        .preview-box { margin: 10px 0 14px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #08080b; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; color: #777; font-size: 0.84rem; position: relative; }
+        .preview-box img { width: 100%; height: 100%; object-fit: cover; display: none; }
+        .progress-wrap { display: none; margin-bottom: 14px; }
+        .progress-bar-bg { width: 100%; height: 8px; background: rgba(255,255,255,0.1); border-radius: 50px; overflow: hidden; margin-bottom: 6px; }
+        .progress-bar-fill { width: 0%; height: 100%; background: #ff6a00; transition: width 0.2s; }
+        .progress-text { font-size: 0.8rem; color: #bbb; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 50px; border: 1px solid transparent; cursor: pointer; font-weight: 600; font-size: 0.9rem; text-decoration: none; }
+        .btn-primary { background: #ff6a00; color: #fff; width: 100%; }
+        .btn-primary:hover { background: #e85f00; }
+        .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+        .btn-outline { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.16); color: #fff; }
+        .btn-outline:hover { border-color: #ff6a00; }
+        .btn-green { background: #1e9e52; color: #fff; }
+        .btn-green:hover { background: #188645; }
+        .btn-sm { padding: 6px 11px; font-size: 0.78rem; border-radius: 8px; }
+        .btn-danger { background: rgba(220, 53, 69, 0.16); color: #ff7b88; border-color: rgba(220, 53, 69, 0.35); }
+        .list { display: flex; flex-direction: column; gap: 12px; }
+        .item { display: grid; grid-template-columns: 124px 1fr auto; gap: 14px; align-items: center; background: #0c0c11; border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; padding: 10px; }
+        .item img { width: 124px; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; background: #181820; }
+        .item h3 { font-size: 0.98rem; margin-bottom: 4px; }
+        .item small { color: #ff8c3a; font-weight: 600; display: block; margin-bottom: 3px; }
+        .item p { color: #9a9aa8; font-size: 0.8rem; word-break: break-all; }
+        .live-pill { display: inline-block; padding: 2px 8px; border-radius: 50px; font-size: 0.72rem; font-weight: 700; margin-left: 6px; vertical-align: middle; }
+        .live-pill.ok { background: rgba(30, 158, 82, 0.2); color: #84e8aa; border: 1px solid rgba(30, 158, 82, 0.45); }
+        .live-pill.local { background: rgba(255, 166, 0, 0.14); color: #ffd180; border: 1px solid rgba(255, 166, 0, 0.4); }
+        .live-edit-row { display: none; margin-top: 8px; gap: 6px; align-items: center; }
+        .live-edit-row.open { display: flex; flex-wrap: wrap; }
+        .live-edit-row input { flex: 1; min-width: 180px; padding: 7px 10px; font-size: 0.82rem; }
+        .actions { display: flex; flex-direction: column; gap: 6px; }
+        .status-tag { font-size: 0.78rem; margin-top: 6px; color: #8be2a8; min-height: 18px; }
+        .toast { position: fixed; bottom: 20px; right: 20px; background: #1e9e52; color: #fff; padding: 12px 18px; border-radius: 12px; font-weight: 600; opacity: 0; transition: opacity 0.25s; pointer-events: none; z-index: 999; }
+        .toast.err { background: #c93444; }
+        .toast.show { opacity: 1; }
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .item { grid-template-columns: 96px 1fr; } .actions { grid-column: 1 / -1; flex-direction: row; } }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="top">
+        <div>
+            <h1><span>VIVEKVISUALS</span> Video Upload Studio</h1>
+            <p class="sub">Apne device se direct video upload karein — thumbnail auto-generate hota hai aur website turant update hoti hai.</p>
+        </div>
+        <div class="top-actions">
+            <span class="mode-badge" id="modeBadge">Checking studio server...</span>
+            <a href="/" class="btn btn-outline" target="_blank">Preview Website</a>
+            <button type="button" class="btn btn-green" id="downloadBtn">Download videos.js</button>
+        </div>
+    </div>
+
+    <div class="grid">
+        <div class="panel">
+            <div class="tabs">
+                <button type="button" class="tab-btn active" id="tabFileBtn">Upload Video File</button>
+                <button type="button" class="tab-btn" id="tabLinkBtn">Paste Video Link</button>
+            </div>
+
+            <!-- MODE 1: DIRECT FILE UPLOAD -->
+            <form id="fileUploadForm">
+                <div class="drop-zone" id="dropZone">
+                    <input type="file" id="videoFileInput" accept="video/mp4,video/webm,video/quicktime,.mp4,.mov,.webm" style="display:none;">
+                    <strong>Click or Drag &amp; Drop Video Here</strong>
+                    <span>MP4, MOV, WebM supported (best under 50 MB for GitHub/Netlify)</span>
+                </div>
+                <div class="file-info" id="fileInfoBox"></div>
+
+                <div class="preview-box">
+                    <span id="filePreviewPlaceholder">Auto-captured thumbnail preview</span>
+                    <img id="filePreviewImg" alt="Captured thumbnail">
+                </div>
+
+                <div class="field">
+                    <label for="customThumbInput">Custom Thumbnail (optional — auto-captured if empty)</label>
+                    <input type="file" id="customThumbInput" class="small-file" accept="image/jpeg,image/png,image/webp">
+                </div>
+
+                <div class="field">
+                    <label for="fTitle">Video Title *</label>
+                    <input type="text" id="fTitle" required placeholder="e.g. Cinematic Brand Edit">
+                </div>
+
+                <div class="field">
+                    <label for="fCategory">Category</label>
+                    <input type="text" id="fCategory" list="catSuggestions" value="Video Editing">
+                </div>
+
+                <div class="field">
+                    <label for="fDuration">Duration (auto-filled)</label>
+                    <input type="text" id="fDuration" placeholder="0:45">
+                </div>
+
+                <div class="field">
+                    <label for="fDesc">Short Description (optional)</label>
+                    <textarea id="fDesc" rows="2" placeholder="Editing style, pacing, sound design..."></textarea>
+                </div>
+
+                <div class="progress-wrap" id="progressWrap">
+                    <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+                    <div class="progress-text" id="progressText">Uploading video...</div>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="uploadSubmitBtn">Upload &amp; Add to Website</button>
+            </form>
+
+            <!-- MODE 2: PASTE LINK -->
+            <form id="linkForm" style="display:none;">
+                <div class="field">
+                    <label for="lUrl">Video URL * (YouTube, Unlisted, Shorts, Vimeo, Drive)</label>
+                    <input type="text" id="lUrl" required placeholder="https://youtu.be/...">
+                    <div class="status-tag" id="urlStatus"></div>
+                </div>
+                <div class="preview-box">
+                    <span id="linkPreviewPlaceholder">YouTube thumbnail preview</span>
+                    <img id="linkPreviewImg" alt="Link thumbnail preview">
+                </div>
+                <div class="field">
+                    <label for="lTitle">Video Title *</label>
+                    <input type="text" id="lTitle" required placeholder="e.g. Luxury Real Estate Showcase">
+                </div>
+                <div class="field">
+                    <label for="lCategory">Category</label>
+                    <input type="text" id="lCategory" list="catSuggestions" value="Video Editing">
+                </div>
+                <div class="field">
+                    <label for="lDuration">Duration / Tag (optional)</label>
+                    <input type="text" id="lDuration" placeholder="1:20">
+                </div>
+                <div class="field">
+                    <label for="lThumb">Thumbnail URL (keep "auto" for YouTube)</label>
+                    <input type="text" id="lThumb" value="auto">
+                </div>
+                <div class="field">
+                    <label for="lDesc">Short Description (optional)</label>
+                    <textarea id="lDesc" rows="2" placeholder="What did you edit in this project?"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">+ Save Link to Website</button>
+            </form>
+
+            <datalist id="catSuggestions">
+                <option value="Reels &amp; Shorts">
+                <option value="YouTube Editing">
+                <option value="Documentary Editing">
+                <option value="Real Estate">
+                <option value="Commercial &amp; Brand">
+                <option value="Motion &amp; Song Edit">
+                <option value="Podcast &amp; Interview">
+            </datalist>
+        </div>
+
+        <div class="panel">
+            <h2 style="margin-bottom:6px;">Uploaded Videos (<span id="countEl">0</span>)</h2>
+            <p style="font-size:0.83rem;color:#a8a8b8;margin-bottom:14px;">Netlify Live Ready: <strong id="liveCountEl" style="color:#84e8aa;">0</strong> / <span id="totalCountEl">0</span> &mdash; Local `.mp4` files ko Netlify par dikhane ke liye unpar <strong>Set Live Link</strong> (YouTube Unlisted / Google Drive) paste karein.</p>
+            <div class="list" id="videoList"></div>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast">Saved!</div>
+
+<script src="videos.js"></script>
+<script>
+(() => {
+    const videos = Array.isArray(window.VIVEK_VIDEOS) ? JSON.parse(JSON.stringify(window.VIVEK_VIDEOS)) : [];
+    let serverAvailable = false;
+    let selectedVideoFile = null;
+    let capturedThumbBlob = null;
+    let customThumbFile = null;
+
+    const modeBadge = document.getElementById("modeBadge");
+    const tabFileBtn = document.getElementById("tabFileBtn");
+    const tabLinkBtn = document.getElementById("tabLinkBtn");
+    const fileUploadForm = document.getElementById("fileUploadForm");
+    const linkForm = document.getElementById("linkForm");
+
+    const dropZone = document.getElementById("dropZone");
+    const videoFileInput = document.getElementById("videoFileInput");
+    const fileInfoBox = document.getElementById("fileInfoBox");
+    const filePreviewImg = document.getElementById("filePreviewImg");
+    const filePreviewPlaceholder = document.getElementById("filePreviewPlaceholder");
+    const customThumbInput = document.getElementById("customThumbInput");
+    const fTitle = document.getElementById("fTitle");
+    const fCategory = document.getElementById("fCategory");
+    const fDuration = document.getElementById("fDuration");
+    const fDesc = document.getElementById("fDesc");
+    const progressWrap = document.getElementById("progressWrap");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const uploadSubmitBtn = document.getElementById("uploadSubmitBtn");
+
+    const lUrl = document.getElementById("lUrl");
+    const lTitle = document.getElementById("lTitle");
+    const lCategory = document.getElementById("lCategory");
+    const lDuration = document.getElementById("lDuration");
+    const lThumb = document.getElementById("lThumb");
+    const lDesc = document.getElementById("lDesc");
+    const urlStatus = document.getElementById("urlStatus");
+    const linkPreviewImg = document.getElementById("linkPreviewImg");
+    const linkPreviewPlaceholder = document.getElementById("linkPreviewPlaceholder");
+
+    const videoList = document.getElementById("videoList");
+    const countEl = document.getElementById("countEl");
+    const liveCountEl = document.getElementById("liveCountEl");
+    const totalCountEl = document.getElementById("totalCountEl");
+    const toast = document.getElementById("toast");
+
+    function showToast(msg, isErr = false) {
+        toast.textContent = msg;
+        toast.className = "toast show" + (isErr ? " err" : "");
+        setTimeout(() => toast.classList.remove("show"), 2800);
+    }
+
+    async function checkStudioServer() {
+        try {
+            const res = await fetch("/api/health", { cache: "no-store" });
+            if (res.ok) {
+                const data = await res.json();
+                if (data.ok) {
+                    serverAvailable = true;
+                    modeBadge.textContent = "Studio Server Connected (Auto-Save On)";
+                    modeBadge.className = "mode-badge live";
+                    return;
+                }
+            }
+        } catch {}
+        serverAvailable = false;
+        modeBadge.textContent = "Run start-studio.bat for Direct File Upload";
+        modeBadge.className = "mode-badge offline";
+    }
+
+    tabFileBtn.addEventListener("click", () => {
+        tabFileBtn.classList.add("active");
+        tabLinkBtn.classList.remove("active");
+        fileUploadForm.style.display = "block";
+        linkForm.style.display = "none";
+    });
+
+    tabLinkBtn.addEventListener("click", () => {
+        tabLinkBtn.classList.add("active");
+        tabFileBtn.classList.remove("active");
+        fileUploadForm.style.display = "none";
+        linkForm.style.display = "block";
+    });
+
+    function formatDur(sec) {
+        if (!sec || !isFinite(sec)) return "";
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return m + ":" + (s < 10 ? "0" : "") + s;
+    }
+
+    function captureVideoThumbnail(file) {
+        return new Promise((resolve) => {
+            const v = document.createElement("video");
+            const objUrl = URL.createObjectURL(file);
+            v.preload = "metadata";
+            v.muted = true;
+            v.playsInline = true;
+            v.src = objUrl;
+
+            v.onloadedmetadata = () => {
+                if (v.duration && isFinite(v.duration) && !fDuration.value) {
+                    fDuration.value = formatDur(v.duration);
+                }
+                const seekTo = Math.min(2, (v.duration || 2) * 0.25);
+                v.currentTime = seekTo;
+            };
+
+            v.onseeked = () => {
+                try {
+                    const maxW = 720;
+                    const scale = Math.min(1, maxW / (v.videoWidth || 720));
+                    const w = Math.max(320, Math.round((v.videoWidth || 1280) * scale));
+                    const h = Math.max(180, Math.round((v.videoHeight || 720) * scale));
+                    const c = document.createElement("canvas");
+                    c.width = w;
+                    c.height = h;
+                    const ctx = c.getContext("2d");
+                    ctx.drawImage(v, 0, 0, w, h);
+                    c.toBlob((blob) => {
+                        URL.revokeObjectURL(objUrl);
+                        resolve(blob);
+                    }, "image/jpeg", 0.82);
+                } catch {
+                    URL.revokeObjectURL(objUrl);
+                    resolve(null);
+                }
+            };
+
+            v.onerror = () => {
+                URL.revokeObjectURL(objUrl);
+                resolve(null);
+            };
+        });
+    }
+
+    async function handleSelectedVideo(file) {
+        if (!file) return;
+        selectedVideoFile = file;
+        const mb = (file.size / (1024 * 1024)).toFixed(1);
+        fileInfoBox.style.display = "block";
+        fileInfoBox.className = "file-info" + (file.size > 50 * 1024 * 1024 ? " warn" : "");
+        fileInfoBox.innerHTML = file.size > 50 * 1024 * 1024
+            ? `Selected: <strong>${esc(file.name)}</strong> (${mb} MB).<br>Note: GitHub rejects files over 100 MB. For very large 4K files, YouTube Unlisted link is faster.`
+            : `Selected: <strong>${esc(file.name)}</strong> (${mb} MB) — ready for direct upload!`;
+
+        if (!fTitle.value.trim()) {
+            fTitle.value = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ");
+        }
+
+        if (!customThumbFile) {
+            capturedThumbBlob = await captureVideoThumbnail(file);
+            if (capturedThumbBlob) {
+                filePreviewImg.src = URL.createObjectURL(capturedThumbBlob);
+                filePreviewImg.style.display = "block";
+                filePreviewPlaceholder.style.display = "none";
+            }
+        }
+    }
+
+    dropZone.addEventListener("click", () => videoFileInput.click());
+    dropZone.addEventListener("dragover", (e) => { e.preventDefault(); dropZone.classList.add("dragover"); });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropZone.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+            handleSelectedVideo(e.dataTransfer.files[0]);
+        }
+    });
+    videoFileInput.addEventListener("change", () => {
+        if (videoFileInput.files && videoFileInput.files[0]) {
+            handleSelectedVideo(videoFileInput.files[0]);
+        }
+    });
+
+    customThumbInput.addEventListener("change", () => {
+        customThumbFile = customThumbInput.files && customThumbInput.files[0] ? customThumbInput.files[0] : null;
+        if (customThumbFile) {
+            filePreviewImg.src = URL.createObjectURL(customThumbFile);
+            filePreviewImg.style.display = "block";
+            filePreviewPlaceholder.style.display = "none";
+        }
+    });
+
+    function uploadBlobWithProgress(blob, filename, onProgress) {
+        return new Promise((resolve, reject) => {
+            const xhr = new XMLHttpRequest();
+            xhr.open("POST", "/api/upload-file", true);
+            xhr.setRequestHeader("X-File-Name", encodeURIComponent(filename));
+            xhr.upload.onprogress = (e) => {
+                if (e.lengthComputable && onProgress) {
+                    onProgress(Math.round((e.loaded / e.total) * 100));
+                }
+            };
+            xhr.onload = () => {
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    try { resolve(JSON.parse(xhr.responseText)); }
+                    catch { reject(new Error("Invalid server response")); }
+                } else {
+                    reject(new Error("Upload failed (" + xhr.status + ")"));
+                }
+            };
+            xhr.onerror = () => reject(new Error("Network error during upload"));
+            xhr.send(blob);
+        });
+    }
+
+    async function persistVideosToServer() {
+        if (!serverAvailable) return false;
+        const res = await fetch("/api/save-videos", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(videos)
+        });
+        if (!res.ok) throw new Error("Could not save videos.js");
+        return true;
+    }
+
+    fileUploadForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!selectedVideoFile) {
+            showToast("Pehle video file select karein!", true);
+            return;
+        }
+        if (!serverAvailable) {
+            showToast("Direct upload ke liye start-studio.bat run karke http://localhost:5500/upload-videos.html kholein!", true);
+            return;
+        }
+
+        uploadSubmitBtn.disabled = true;
+        progressWrap.style.display = "block";
+        progressFill.style.width = "5%";
+        progressText.textContent = "Uploading video file...";
+
+        try {
+            const videoRes = await uploadBlobWithProgress(selectedVideoFile, selectedVideoFile.name, (pct) => {
+                progressFill.style.width = Math.max(5, Math.min(85, pct)) + "%";
+                progressText.textContent = `Uploading video... ${pct}%`;
+            });
+
+            let thumbPath = "assets/video-poster.jpg";
+            const thumbToUpload = customThumbFile || capturedThumbBlob;
+            if (thumbToUpload) {
+                progressFill.style.width = "90%";
+                progressText.textContent = "Saving thumbnail...";
+                const thumbName = customThumbFile
+                    ? customThumbFile.name
+                    : selectedVideoFile.name.replace(/\.[^.]+$/, "") + "-thumb.jpg";
+                const thumbRes = await uploadBlobWithProgress(thumbToUpload, thumbName);
+                if (thumbRes && thumbRes.path) thumbPath = thumbRes.path;
+            }
+
+            videos.unshift({
+                title: fTitle.value.trim(),
+                category: fCategory.value.trim() || "Video Editing",
+                duration: fDuration.value.trim(),
+                videoUrl: videoRes.path,
+                thumbnail: thumbPath,
+                description: fDesc.value.trim()
+            });
+
+            progressFill.style.width = "96%";
+            progressText.textContent = "Updating videos.js...";
+            await persistVideosToServer();
+
+            progressFill.style.width = "100%";
+            progressText.textContent = "Done! Video live on localhost:5500!";
+            selectedVideoFile = null;
+            capturedThumbBlob = null;
+            customThumbFile = null;
+            fileUploadForm.reset();
+            fCategory.value = "Video Editing";
+            fileInfoBox.style.display = "none";
+            filePreviewImg.style.display = "none";
+            filePreviewPlaceholder.style.display = "block";
+            render();
+            showToast("Video uploaded & saved automatically!");
+        } catch (err) {
+            showToast(err.message || "Upload failed", true);
+        } finally {
+            uploadSubmitBtn.disabled = false;
+            setTimeout(() => { progressWrap.style.display = "none"; }, 1800);
+        }
+    });
+
+    function extractYtId(url) {
+        const patterns = [
+            /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([a-zA-Z0-9_-]{11})/,
+            /[?&]v=([a-zA-Z0-9_-]{11})/
+        ];
+        for (const p of patterns) {
+            const m = String(url).match(p);
+            if (m && m[1]) return m[1];
+        }
+        return null;
+    }
+
+    function updateLinkPreview() {
+        const url = lUrl.value.trim();
+        if (!url) {
+            urlStatus.textContent = "";
+            linkPreviewImg.style.display = "none";
+            linkPreviewPlaceholder.style.display = "block";
+            return;
+        }
+        const yt = extractYtId(url);
+        if (yt) {
+            urlStatus.textContent = "YouTube Video detected — HD thumbnail ready!";
+            linkPreviewImg.src = `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`;
+            linkPreviewImg.style.display = "block";
+            linkPreviewPlaceholder.style.display = "none";
+        } else {
+            urlStatus.textContent = "External video link ready.";
+            linkPreviewImg.src = lThumb.value !== "auto" ? lThumb.value : "assets/video-poster.jpg";
+            linkPreviewImg.style.display = "block";
+            linkPreviewPlaceholder.style.display = "none";
+        }
+    }
+
+    lUrl.addEventListener("input", updateLinkPreview);
+    lThumb.addEventListener("input", updateLinkPreview);
+
+    linkForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        videos.unshift({
+            title: lTitle.value.trim(),
+            category: lCategory.value.trim() || "Video Editing",
+            duration: lDuration.value.trim(),
+            videoUrl: lUrl.value.trim(),
+            thumbnail: lThumb.value.trim() || "auto",
+            description: lDesc.value.trim()
+        });
+        linkForm.reset();
+        lCategory.value = "Video Editing";
+        lThumb.value = "auto";
+        updateLinkPreview();
+        render();
+        try {
+            if (await persistVideosToServer()) {
+                showToast("Link saved to videos.js!");
+            } else {
+                showToast("Added! Click Download videos.js to save.");
+            }
+        } catch (err) {
+            showToast(err.message, true);
+        }
+    });
+
+    function resolveThumb(item) {
+        if (item.thumbnail && item.thumbnail !== "auto") return item.thumbnail;
+        const yt = extractYtId(item.videoUrl);
+        return yt ? `https://i.ytimg.com/vi/${yt}/hqdefault.jpg` : "assets/video-poster.jpg";
+    }
+
+    function esc(s) {
+        return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    async function saveAfterListChange() {
+        render();
+        if (serverAvailable) {
+            try {
+                await persistVideosToServer();
+                showToast("Updated videos.js!");
+            } catch (err) {
+                showToast(err.message, true);
+            }
+        }
+    }
+
+    function isLiveReady(v) {
+        return Boolean(v.liveUrl) || !/^assets\/videos\//i.test(String(v.videoUrl || ""));
+    }
+
+    function render() {
+        countEl.textContent = String(videos.length);
+        const liveReadyCount = videos.filter(isLiveReady).length;
+        if (liveCountEl) liveCountEl.textContent = String(liveReadyCount);
+        if (totalCountEl) totalCountEl.textContent = String(videos.length);
+
+        videoList.innerHTML = videos.map((v, i) => {
+            const liveOk = isLiveReady(v);
+            const pill = liveOk
+                ? '<span class="live-pill ok">Netlify Live Ready</span>'
+                : '<span class="live-pill local">Local Only</span>';
+            return `
+            <div class="item">
+                <img src="${esc(resolveThumb(v))}" alt="${esc(v.title)}" onerror="this.src='assets/video-poster.jpg'">
+                <div>
+                    <small>${esc(v.category || "Video Edit")}${v.duration ? " &bull; " + esc(v.duration) : ""}${pill}</small>
+                    <h3>${esc(v.title)}</h3>
+                    <p>${esc(v.liveUrl ? "Live: " + v.liveUrl : v.videoUrl)}</p>
+                    <div class="live-edit-row" id="liveRow-${i}">
+                        <input type="text" id="liveInput-${i}" value="${esc(v.liveUrl || "")}" placeholder="Paste YouTube Unlisted / Drive / Vimeo URL...">
+                        <button type="button" class="btn btn-green btn-sm" data-savelive="${i}">Save</button>
+                    </div>
+                </div>
+                <div class="actions">
+                    <button type="button" class="btn btn-outline btn-sm" data-editlive="${i}">${v.liveUrl ? "Edit Link" : "Set Live Link"}</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-up="${i}">Up</button>
+                    <button type="button" class="btn btn-outline btn-sm" data-down="${i}">Down</button>
+                    <button type="button" class="btn btn-danger btn-sm" data-del="${i}">Delete</button>
+                </div>
+            </div>
+        `}).join("");
+
+        videoList.querySelectorAll("[data-editlive]").forEach(b => b.addEventListener("click", () => {
+            const row = document.getElementById("liveRow-" + b.dataset.editlive);
+            if (row) row.classList.toggle("open");
+        }));
+        videoList.querySelectorAll("[data-savelive]").forEach(b => b.addEventListener("click", () => {
+            const i = +b.dataset.savelive;
+            const inp = document.getElementById("liveInput-" + i);
+            const val = inp ? inp.value.trim() : "";
+            if (val) {
+                videos[i].liveUrl = val;
+            } else {
+                delete videos[i].liveUrl;
+            }
+            saveAfterListChange();
+        }));
+        videoList.querySelectorAll("[data-up]").forEach(b => b.addEventListener("click", () => {
+            const i = +b.dataset.up;
+            if (i > 0) { [videos[i-1], videos[i]] = [videos[i], videos[i-1]]; saveAfterListChange(); }
+        }));
+        videoList.querySelectorAll("[data-down]").forEach(b => b.addEventListener("click", () => {
+            const i = +b.dataset.down;
+            if (i < videos.length - 1) { [videos[i+1], videos[i]] = [videos[i], videos[i+1]]; saveAfterListChange(); }
+        }));
+        videoList.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+            const i = +b.dataset.del;
+            videos.splice(i, 1);
+            saveAfterListChange();
+        }));
+    }
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+        const blob = new Blob(["window.VIVEK_VIDEOS = " + JSON.stringify(videos, null, 4) + ";\n"], { type: "application/javascript" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "videos.js";
+        a.click();
+        URL.revokeObjectURL(a.href);
+        showToast("Downloaded videos.js!");
+    });
+
+    checkStudioServer();
+    render();
+})();
+</script>
+</body>
+</html>

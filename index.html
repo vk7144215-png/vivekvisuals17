@@ -2,48 +2,112 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Scroll Animated Portfolio - VIVEKVISUALS</title>
-    <!-- Google Fonts: Outfit -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="VIVEKVISUALS — Creative Design Studio by Vivek Kumar. Graphic Design, Video Editing, and Motion Graphics that grow brands.">
+    <meta name="theme-color" content="#050507">
+    <title>VIVEKVISUALS — Creative Design, Video Editing &amp; Motion Graphics</title>
+
+    <!-- Resource Hints & Critical Image Preloads -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- Phosphor Icons -->
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
-    
-    <!-- AOS Animation Library -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    
-    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="preload" as="image" href="assets/frames/frame_00.jpg">
+    <link rel="preload" as="image" href="assets/hero-portrait.jpg">
+
+    <!-- Google Fonts: Outfit (non-blocking async load) -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"></noscript>
+
+    <link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
+    <!-- Zero-latency Inline SVG Icon Sprite -->
+    <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+        <defs>
+            <symbol id="i-hexagon" viewBox="0 0 24 24"><path d="M12 2l8.66 5v10L12 22l-8.66-5V7L12 2z"/></symbol>
+            <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+            <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+            <symbol id="i-arrow-right" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></symbol>
+            <symbol id="i-arrow-down" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></symbol>
+            <symbol id="i-caret-left" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+            <symbol id="i-caret-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+            <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></symbol>
+            <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+            <symbol id="i-briefcase" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></symbol>
+            <symbol id="i-smiley" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></symbol>
+            <symbol id="i-eye" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></symbol>
+            <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+            <symbol id="i-expand" viewBox="0 0 24 24"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></symbol>
+            <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.2"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor"/></symbol>
+            <symbol id="i-layers" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></symbol>
+            <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></symbol>
+            <symbol id="i-megaphone" viewBox="0 0 24 24"><path d="M3 11l18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol>
+            <symbol id="i-video" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></symbol>
+            <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></symbol>
+            <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+            <symbol id="i-medal" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89L17 22l-5-3-5 3 1.523-9.11"/></symbol>
+            <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+            <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></symbol>
+            <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></symbol>
+            <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></symbol>
+            <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></symbol>
+            <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></symbol>
+            <symbol id="i-youtube" viewBox="0 0 24 24"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></symbol>
+            <symbol id="i-whatsapp" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></symbol>
+            <symbol id="i-mail" viewBox="0 0 24 24"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></symbol>
+            <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol>
+            <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></symbol>
+            <symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2.18"/><line x1="7" y1="2" x2="7" y2="22"/><line x1="17" y1="2" x2="17" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/></symbol>
+            <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+        </defs>
+    </svg>
+
     <!-- Background Canvas Video -->
-    <div class="canvas-container">
+    <div class="canvas-container" aria-hidden="true">
         <canvas id="video-canvas"></canvas>
     </div>
 
     <!-- Main Content Overlay -->
     <div class="main-content">
-        
-        <!-- Navbar -->
-        <nav class="navbar">
-            <div class="logo">
-                <i class="ph-fill ph-hexagon" style="color: var(--brand-color); font-size: 1.5rem;"></i>
-                <span>VIVEKVISUALS</span>
-            </div>
-            <div class="nav-links">
-                <a href="#home">Home</a>
-                <a href="#work">Work</a>
-                <a href="#services">Services</a>
-                <a href="#about">About</a>
-                <a href="#contact">Contact</a>
-            </div>
-            <a href="#" class="btn-outline book-call-btn">Book A Call <i class="ph ph-calendar-plus"></i></a>
-        </nav>
 
-        <!-- Spacer -->
-        <div class="scroll-spacer" style="height: 10vh;"></div>
+        <!-- Sticky Responsive Navbar -->
+        <header class="site-header" id="siteHeader">
+            <nav class="navbar" aria-label="Primary Navigation">
+                <a href="#home" class="logo">
+                    <svg class="ico ico-fill" style="color: var(--brand-color); width: 1.45rem; height: 1.45rem;"><use href="#i-hexagon"/></svg>
+                    <span>VIVEKVISUALS</span>
+                </a>
+
+                <div class="nav-links" id="desktopNavLinks">
+                    <a href="#home">Home</a>
+                    <a href="#work">Work</a>
+                    <a href="#services">Services</a>
+                    <a href="#about">About</a>
+                    <a href="#testimonials">Testimonials</a>
+                    <a href="#contact">Contact</a>
+                </div>
+
+                <div class="nav-actions">
+                    <a href="#" class="btn-outline nav-book-btn book-call-btn">Book A Call <svg class="ico"><use href="#i-calendar"/></svg></a>
+                    <button type="button" class="mobile-menu-toggle" id="mobileMenuToggle" aria-label="Open navigation menu" aria-expanded="false" aria-controls="mobileDrawer">
+                        <svg class="ico"><use href="#i-menu"/></svg>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Mobile / Tablet Navigation Drawer -->
+            <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+                <div class="mobile-drawer-inner">
+                    <a href="#home" class="mobile-nav-link">Home</a>
+                    <a href="#work" class="mobile-nav-link">Work</a>
+                    <a href="#services" class="mobile-nav-link">Services</a>
+                    <a href="#about" class="mobile-nav-link">About</a>
+                    <a href="#process" class="mobile-nav-link">Process</a>
+                    <a href="#testimonials" class="mobile-nav-link">Testimonials</a>
+                    <a href="#contact" class="mobile-nav-link">Contact</a>
+                    <a href="#" class="btn-primary mobile-book-btn book-call-btn">Book A Call <svg class="ico"><use href="#i-calendar"/></svg></a>
+                </div>
+            </div>
+        </header>
 
         <!-- Hero Section -->
         <section class="hero-section" id="home">
@@ -51,51 +115,50 @@
                 <div class="hero-badge">
                     <span class="dot"></span> CREATIVE DESIGN STUDIO
                 </div>
-                
+
                 <h1 class="hero-title">
                     We Create<br>
                     Visuals That<br>
                     <span class="highlight">Grow Brands</span>
                 </h1>
-                
+
                 <p class="hero-subtitle">
                     Graphic Design &bull; Video Editing &bull; Motion Graphics
                 </p>
-                
+
                 <p class="hero-desc">
-                    Helping creators, businesses and brands stand out through<br>
-                    strategic design, cinematic editing and engaging motion graphics.
+                    Helping creators, businesses and brands stand out through strategic design, cinematic editing and engaging motion graphics.
                 </p>
-                
+
                 <div class="hero-cta-wrapper">
-                    <a href="#" class="btn-primary know-more-btn">Know More About Me <i class="ph ph-arrow-right"></i></a>
-                    <a href="#" class="btn-outline book-call-btn">Book A Call <i class="ph-fill ph-phone-call"></i></a>
+                    <a href="#" class="btn-primary know-more-btn">Know More About Me <svg class="ico"><use href="#i-arrow-right"/></svg></a>
+                    <a href="#" class="btn-outline book-call-btn">Book A Call <svg class="ico"><use href="#i-phone"/></svg></a>
                 </div>
-                
+
                 <div class="hero-stats">
                     <div class="stat-item">
-                        <i class="ph ph-briefcase"></i>
+                        <svg class="ico"><use href="#i-briefcase"/></svg>
                         <div>
                             <div class="stat-num">150+</div>
                             <div class="stat-text">Projects Delivered</div>
                         </div>
                     </div>
                     <div class="stat-item">
-                        <i class="ph ph-smiley"></i>
+                        <svg class="ico"><use href="#i-smiley"/></svg>
                         <div>
                             <div class="stat-num">98%</div>
                             <div class="stat-text">Client Satisfaction</div>
                         </div>
                     </div>
                     <div class="stat-item">
-                        <i class="ph ph-eye"></i>
+                        <svg class="ico"><use href="#i-eye"/></svg>
                         <div>
                             <div class="stat-num">20M+</div>
                             <div class="stat-text">Views Generated</div>
                         </div>
                     </div>
                     <div class="stat-item">
-                        <i class="ph ph-users"></i>
+                        <svg class="ico"><use href="#i-users"/></svg>
                         <div>
                             <div class="stat-num">50+</div>
                             <div class="stat-text">Happy Clients</div>
@@ -103,11 +166,12 @@
                     </div>
                 </div>
             </div>
-            <div class="premium-hero-card parallax-wrapper" data-parallax-speed="0.05" id="heroInteractiveCard" data-aos="zoom-in" data-aos-duration="1000">
+
+            <div class="premium-hero-card parallax-wrapper" data-parallax-speed="0.04" id="heroInteractiveCard" role="button" tabindex="0" aria-label="View Vivek Visuals showcase">
                 <div class="hero-card-glow"></div>
-                
-                <img src="file_00000000c6b08206b2d0c3bdea6b64b0.png" class="portrait-image hero-portrait" alt="Vivek Visuals Founder">
-                
+
+                <img src="assets/hero-portrait.jpg" width="840" height="840" fetchpriority="high" decoding="async" class="portrait-image hero-portrait" alt="Vivek Visuals Founder">
+
                 <div class="hero-card-content">
                     <div class="hero-brand-name">
                         <span class="brand-v">VIVEK</span>
@@ -117,14 +181,14 @@
                         FOUNDER &bull; CREATIVE DIRECTOR
                     </div>
                 </div>
-                
+
                 <div class="hero-card-overlay">
-                    <i class="ph ph-arrows-out-simple"></i>
+                    <svg class="ico"><use href="#i-expand"/></svg>
                 </div>
             </div>
         </section>
 
-        <div class="scroll-spacer" style="height: 20vh;"></div>
+        <div class="scroll-spacer"></div>
 
         <!-- Selected Projects -->
         <section class="projects-section" id="work">
@@ -133,125 +197,132 @@
                 <h2 class="section-title">Selected Projects</h2>
                 <p class="section-desc">A collection of our recent creative work.</p>
             </div>
-            
+
             <div class="projects-grid">
-                <div class="project-card" id="yt-thumbnails-card">
+                <div class="project-card reveal-item" id="yt-thumbnails-card" role="button" tabindex="0">
                     <div class="project-img-placeholder thumb-1"></div>
                     <div class="project-info">
                         <span>YouTube Thumbnails</span>
-                        <i class="ph ph-arrow-right"></i>
+                        <svg class="ico"><use href="#i-arrow-right"/></svg>
                     </div>
                 </div>
-                <div class="project-card" id="video-editing-card">
-                    <div class="project-img-placeholder thumb-2" style="position: relative; overflow: hidden;">
-                        <video src="song%20taal%20se%20taal%20mila%20animated%20by%20me.mp4#t=5" muted playsinline preload="metadata" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; z-index: 1; pointer-events: none;"></video>
-                        <div class="video-play-overlay" style="z-index: 2;">
-                            <i class="ph-fill ph-play-circle"></i>
+                <div class="project-card reveal-item" id="video-editing-card" role="button" tabindex="0">
+                    <div class="project-img-placeholder thumb-2">
+                        <img src="assets/video-poster.jpg" alt="Video Editing Showcase" loading="lazy" decoding="async" class="project-poster-img">
+                        <span class="video-count-badge" id="videoCountBadge">Watch Edits</span>
+                        <div class="video-play-overlay">
+                            <svg class="ico ico-xl"><use href="#i-play"/></svg>
                         </div>
                     </div>
                     <div class="project-info">
                         <span>Video Editing</span>
-                        <i class="ph ph-arrow-right"></i>
+                        <svg class="ico"><use href="#i-arrow-right"/></svg>
                     </div>
                 </div>
-                <div class="project-card">
-                    <div class="project-img-placeholder thumb-3"></div>
+                <div class="project-card reveal-item" id="motion-graphics-card" role="button" tabindex="0">
+                    <div class="project-img-placeholder thumb-3 thumb-editorial">
+                        <div class="thumb-editorial-badge"><svg class="ico"><use href="#i-layers"/></svg><span>After Effects &bull; 60 FPS</span></div>
+                    </div>
                     <div class="project-info">
                         <span>Motion Graphics</span>
-                        <i class="ph ph-arrow-right"></i>
+                        <svg class="ico"><use href="#i-arrow-right"/></svg>
                     </div>
                 </div>
-                <div class="project-card">
-                    <div class="project-img-placeholder thumb-4"></div>
+                <div class="project-card reveal-item" id="brand-identity-card" role="button" tabindex="0">
+                    <div class="project-img-placeholder thumb-4 thumb-editorial">
+                        <div class="thumb-editorial-badge"><svg class="ico"><use href="#i-pen"/></svg><span>Visual Systems</span></div>
+                    </div>
                     <div class="project-info">
                         <span>Brand Identity</span>
-                        <i class="ph ph-arrow-right"></i>
+                        <svg class="ico"><use href="#i-arrow-right"/></svg>
                     </div>
                 </div>
-                <div class="project-card" id="sm-design-card">
+                <div class="project-card reveal-item" id="sm-design-card" role="button" tabindex="0">
                     <div class="project-img-placeholder thumb-5"></div>
                     <div class="project-info">
                         <span>Social Media Design</span>
-                        <i class="ph ph-arrow-right"></i>
+                        <svg class="ico"><use href="#i-arrow-right"/></svg>
                     </div>
                 </div>
-                <div class="project-card">
-                    <div class="project-img-placeholder thumb-6"></div>
+                <div class="project-card reveal-item" id="ad-creatives-card" role="button" tabindex="0">
+                    <div class="project-img-placeholder thumb-6 thumb-editorial">
+                        <div class="thumb-editorial-badge"><svg class="ico"><use href="#i-megaphone"/></svg><span>High-CTR Campaigns</span></div>
+                    </div>
                     <div class="project-info">
                         <span>Advertising Creatives</span>
-                        <i class="ph ph-arrow-right"></i>
+                        <svg class="ico"><use href="#i-arrow-right"/></svg>
                     </div>
                 </div>
             </div>
         </section>
 
-        <div class="scroll-spacer" style="height: 20vh;"></div>
+        <div class="scroll-spacer"></div>
 
         <!-- What We Do (Services) -->
         <section class="services-section-glass" id="services">
-            <div class="section-header center" data-aos="fade-up" data-aos-duration="600">
+            <div class="section-header center reveal-item">
                 <span class="section-label">- SERVICES</span>
                 <h2 class="section-title">What We Do</h2>
                 <p class="section-desc">Creative solutions designed to help brands, creators and businesses stand out through impactful visuals and storytelling.</p>
             </div>
-            
+
             <div class="premium-services-wrapper">
-                <div class="premium-services-bg-glow"></div>
+                <div class="premium-services-bg-glow" aria-hidden="true"></div>
                 <div class="premium-services-grid">
-                    
+
                     <!-- Graphic Design -->
-                    <div class="premium-service-card" data-aos="fade-up" data-aos-duration="600" data-aos-delay="100">
-                        <div class="premium-service-icon s-icon-rotate"><i class="ph ph-bezier-curve"></i></div>
+                    <div class="premium-service-card reveal-item" id="service-graphic">
+                        <div class="premium-service-icon"><svg class="ico"><use href="#i-pen"/></svg></div>
                         <h3>Graphic Design</h3>
                         <ul class="premium-service-list">
-                            <li style="--stagger-delay: 0.1s"><i class="ph-bold ph-check"></i> Branding Design</li>
-                            <li style="--stagger-delay: 0.2s"><i class="ph-bold ph-check"></i> YouTube Thumbnails</li>
-                            <li style="--stagger-delay: 0.3s"><i class="ph-bold ph-check"></i> Social Media Posts</li>
-                            <li style="--stagger-delay: 0.4s"><i class="ph-bold ph-check"></i> Posters & Flyers</li>
-                            <li style="--stagger-delay: 0.5s"><i class="ph-bold ph-check"></i> Marketing Creatives</li>
-                            <li style="--stagger-delay: 0.6s"><i class="ph-bold ph-check"></i> Visual Identity Design</li>
+                            <li style="--stagger-delay: 0.05s"><svg class="ico"><use href="#i-check"/></svg> Branding Design</li>
+                            <li style="--stagger-delay: 0.1s"><svg class="ico"><use href="#i-check"/></svg> YouTube Thumbnails</li>
+                            <li style="--stagger-delay: 0.15s"><svg class="ico"><use href="#i-check"/></svg> Social Media Posts</li>
+                            <li style="--stagger-delay: 0.2s"><svg class="ico"><use href="#i-check"/></svg> Posters &amp; Flyers</li>
+                            <li style="--stagger-delay: 0.25s"><svg class="ico"><use href="#i-check"/></svg> Marketing Creatives</li>
+                            <li style="--stagger-delay: 0.3s"><svg class="ico"><use href="#i-check"/></svg> Visual Identity Design</li>
                         </ul>
                     </div>
 
                     <!-- Video Editing -->
-                    <div class="premium-service-card" data-aos="fade-up" data-aos-duration="600" data-aos-delay="200">
-                        <div class="premium-service-icon s-icon-pulse"><i class="ph ph-video-camera"></i></div>
+                    <div class="premium-service-card reveal-item" id="service-video">
+                        <div class="premium-service-icon"><svg class="ico"><use href="#i-video"/></svg></div>
                         <h3>Video Editing</h3>
                         <ul class="premium-service-list">
-                            <li style="--stagger-delay: 0.1s"><i class="ph-bold ph-check"></i> YouTube Videos</li>
-                            <li style="--stagger-delay: 0.2s"><i class="ph-bold ph-check"></i> Short Form Content</li>
-                            <li style="--stagger-delay: 0.3s"><i class="ph-bold ph-check"></i> Reels Editing</li>
-                            <li style="--stagger-delay: 0.4s"><i class="ph-bold ph-check"></i> Promotional Videos</li>
-                            <li style="--stagger-delay: 0.5s"><i class="ph-bold ph-check"></i> Documentary Editing</li>
-                            <li style="--stagger-delay: 0.6s"><i class="ph-bold ph-check"></i> Cinematic Storytelling</li>
+                            <li style="--stagger-delay: 0.05s"><svg class="ico"><use href="#i-check"/></svg> YouTube Videos</li>
+                            <li style="--stagger-delay: 0.1s"><svg class="ico"><use href="#i-check"/></svg> Short Form Content</li>
+                            <li style="--stagger-delay: 0.15s"><svg class="ico"><use href="#i-check"/></svg> Reels Editing</li>
+                            <li style="--stagger-delay: 0.2s"><svg class="ico"><use href="#i-check"/></svg> Promotional Videos</li>
+                            <li style="--stagger-delay: 0.25s"><svg class="ico"><use href="#i-check"/></svg> Documentary Editing</li>
+                            <li style="--stagger-delay: 0.3s"><svg class="ico"><use href="#i-check"/></svg> Cinematic Storytelling</li>
                         </ul>
                     </div>
 
                     <!-- Motion Graphics -->
-                    <div class="premium-service-card" data-aos="fade-up" data-aos-duration="600" data-aos-delay="300">
-                        <div class="premium-service-icon s-icon-float"><i class="ph ph-stack"></i></div>
+                    <div class="premium-service-card reveal-item" id="service-motion">
+                        <div class="premium-service-icon"><svg class="ico"><use href="#i-layers"/></svg></div>
                         <h3>Motion Graphics</h3>
                         <ul class="premium-service-list">
-                            <li style="--stagger-delay: 0.1s"><i class="ph-bold ph-check"></i> Logo Animation</li>
-                            <li style="--stagger-delay: 0.2s"><i class="ph-bold ph-check"></i> Motion Design</li>
-                            <li style="--stagger-delay: 0.3s"><i class="ph-bold ph-check"></i> Animated Visuals</li>
-                            <li style="--stagger-delay: 0.4s"><i class="ph-bold ph-check"></i> Explainer Animations</li>
-                            <li style="--stagger-delay: 0.5s"><i class="ph-bold ph-check"></i> Social Media Motion Content</li>
-                            <li style="--stagger-delay: 0.6s"><i class="ph-bold ph-check"></i> Dynamic Transitions</li>
+                            <li style="--stagger-delay: 0.05s"><svg class="ico"><use href="#i-check"/></svg> Logo Animation</li>
+                            <li style="--stagger-delay: 0.1s"><svg class="ico"><use href="#i-check"/></svg> Motion Design</li>
+                            <li style="--stagger-delay: 0.15s"><svg class="ico"><use href="#i-check"/></svg> Animated Visuals</li>
+                            <li style="--stagger-delay: 0.2s"><svg class="ico"><use href="#i-check"/></svg> Explainer Animations</li>
+                            <li style="--stagger-delay: 0.25s"><svg class="ico"><use href="#i-check"/></svg> Social Media Motion Content</li>
+                            <li style="--stagger-delay: 0.3s"><svg class="ico"><use href="#i-check"/></svg> Dynamic Transitions</li>
                         </ul>
                     </div>
 
                     <!-- Content Strategy -->
-                    <div class="premium-service-card" data-aos="fade-up" data-aos-duration="600" data-aos-delay="400">
-                        <div class="premium-service-icon s-icon-reveal"><i class="ph ph-lightbulb"></i></div>
+                    <div class="premium-service-card reveal-item" id="service-content">
+                        <div class="premium-service-icon"><svg class="ico"><use href="#i-bulb"/></svg></div>
                         <h3>Content Strategy</h3>
                         <ul class="premium-service-list">
-                            <li style="--stagger-delay: 0.1s"><i class="ph-bold ph-check"></i> Content Planning</li>
-                            <li style="--stagger-delay: 0.2s"><i class="ph-bold ph-check"></i> Growth Strategy</li>
-                            <li style="--stagger-delay: 0.3s"><i class="ph-bold ph-check"></i> Audience Research</li>
-                            <li style="--stagger-delay: 0.4s"><i class="ph-bold ph-check"></i> Creative Direction</li>
-                            <li style="--stagger-delay: 0.5s"><i class="ph-bold ph-check"></i> Brand Positioning</li>
-                            <li style="--stagger-delay: 0.6s"><i class="ph-bold ph-check"></i> Content Optimization</li>
+                            <li style="--stagger-delay: 0.05s"><svg class="ico"><use href="#i-check"/></svg> Content Planning</li>
+                            <li style="--stagger-delay: 0.1s"><svg class="ico"><use href="#i-check"/></svg> Growth Strategy</li>
+                            <li style="--stagger-delay: 0.15s"><svg class="ico"><use href="#i-check"/></svg> Audience Research</li>
+                            <li style="--stagger-delay: 0.2s"><svg class="ico"><use href="#i-check"/></svg> Creative Direction</li>
+                            <li style="--stagger-delay: 0.25s"><svg class="ico"><use href="#i-check"/></svg> Brand Positioning</li>
+                            <li style="--stagger-delay: 0.3s"><svg class="ico"><use href="#i-check"/></svg> Content Optimization</li>
                         </ul>
                     </div>
 
@@ -259,103 +330,104 @@
             </div>
         </section>
 
-        <div class="scroll-spacer" style="height: 20vh;"></div>
+        <div class="scroll-spacer"></div>
 
         <!-- About Me -->
         <section class="about-section" id="about">
             <div class="about-left">
-                <div class="about-portrait-placeholder parallax-wrapper" data-parallax-speed="0.08">
-                    <img src="1.png" class="about-portrait-image premium-portrait-frame about-premium-reveal" alt="Vivek">
+                <div class="about-portrait-placeholder parallax-wrapper" data-parallax-speed="0.04">
+                    <img src="assets/about-portrait.jpg" width="800" height="1038" loading="lazy" decoding="async" class="about-portrait-image premium-portrait-frame about-premium-reveal" alt="Vivek Kumar portrait">
                     <span class="cursive-text about-sig">Vivek</span>
                 </div>
             </div>
             <div class="about-right">
-                <span class="section-label" data-aos="fade-up" data-aos-delay="200">• ABOUT ME</span>
-                <h2 class="section-title" data-aos="fade-up" data-aos-delay="300">About Vivek Kumar</h2>
-                <p class="about-text" data-aos="fade-up" data-aos-delay="400">
+                <span class="section-label reveal-item">&bull; ABOUT ME</span>
+                <h2 class="section-title reveal-item">About Vivek Kumar</h2>
+                <p class="about-text reveal-item">
                     I'm Vivek Kumar, founder of VIVEKVISUALS. I help creators, startups and brands communicate their ideas through impactful graphic design, professional video editing and motion graphics.
                 </p>
-                <p class="about-text" data-aos="fade-up" data-aos-delay="500">
+                <p class="about-text reveal-item">
                     My goal is simple — create visuals that not only look amazing but also drive real engagement, reach and business growth.
                 </p>
-                
-                <div class="about-stats" data-aos="fade-up" data-aos-delay="600">
+
+                <div class="about-stats reveal-item">
                     <div class="astat">
-                        <i class="ph ph-medal"></i>
+                        <svg class="ico"><use href="#i-medal"/></svg>
                         <div>
                             <span class="astat-num">5+</span><br>
                             <span class="astat-lbl">Years Experience</span>
                         </div>
                     </div>
                     <div class="astat">
-                        <i class="ph ph-briefcase"></i>
+                        <svg class="ico"><use href="#i-briefcase"/></svg>
                         <div>
                             <span class="astat-num">150+</span><br>
                             <span class="astat-lbl">Projects Completed</span>
                         </div>
                     </div>
                     <div class="astat">
-                        <i class="ph ph-smiley"></i>
+                        <svg class="ico"><use href="#i-smiley"/></svg>
                         <div>
                             <span class="astat-num">98%</span><br>
                             <span class="astat-lbl">Client Satisfaction</span>
                         </div>
                     </div>
                     <div class="astat">
-                        <i class="ph ph-eye"></i>
+                        <svg class="ico"><use href="#i-eye"/></svg>
                         <div>
                             <span class="astat-num">20M+</span><br>
                             <span class="astat-lbl">Views Generated</span>
                         </div>
                     </div>
                 </div>
-                <br>
-                <a href="#" class="btn-primary know-more-btn">Know More About Me <i class="ph ph-arrow-right"></i></a>
+                <div class="about-cta">
+                    <a href="#" class="btn-primary know-more-btn">Know More About Me <svg class="ico"><use href="#i-arrow-right"/></svg></a>
+                </div>
             </div>
         </section>
 
-        <div class="scroll-spacer" style="height: 20vh;"></div>
+        <div class="scroll-spacer"></div>
 
         <!-- Process Section -->
         <section class="process-section" id="process">
-            <div class="section-header center">
+            <div class="section-header center reveal-item">
                 <span class="section-label">PROCESS</span>
                 <h2 class="section-title">Our Process</h2>
                 <p class="section-desc">Simple steps to turn your ideas into powerful visuals.</p>
             </div>
-            
+
             <div class="process-timeline">
-                <div class="process-line"></div>
-                <div class="process-step">
-                    <div class="process-icon"><i class="ph ph-magnifying-glass"></i></div>
+                <div class="process-line" aria-hidden="true"></div>
+                <div class="process-step reveal-item">
+                    <div class="process-icon"><svg class="ico ico-lg"><use href="#i-search"/></svg></div>
                     <h3>01. Discovery</h3>
-                    <p>We understand your goals,<br>requirements and target<br>audience.</p>
+                    <p>We understand your goals, requirements and target audience.</p>
                 </div>
-                <div class="process-step">
-                    <div class="process-icon"><i class="ph ph-lightbulb"></i></div>
+                <div class="process-step reveal-item">
+                    <div class="process-icon"><svg class="ico ico-lg"><use href="#i-bulb"/></svg></div>
                     <h3>02. Strategy</h3>
-                    <p>We plan the creative strategy<br>and visual direction for<br>maximum impact.</p>
+                    <p>We plan the creative strategy and visual direction for maximum impact.</p>
                 </div>
-                <div class="process-step">
-                    <div class="process-icon"><i class="ph ph-pencil-simple"></i></div>
+                <div class="process-step reveal-item">
+                    <div class="process-icon"><svg class="ico ico-lg"><use href="#i-edit"/></svg></div>
                     <h3>03. Create</h3>
-                    <p>Design, edit and produce<br>high-quality visuals that<br>tell your story.</p>
+                    <p>Design, edit and produce high-quality visuals that tell your story.</p>
                 </div>
-                <div class="process-step">
-                    <div class="process-icon"><i class="ph ph-check-circle"></i></div>
+                <div class="process-step reveal-item">
+                    <div class="process-icon"><svg class="ico ico-lg"><use href="#i-check-circle"/></svg></div>
                     <h3>04. Deliver</h3>
-                    <p>We deliver the final files<br>with revisions to ensure<br>complete satisfaction.</p>
+                    <p>We deliver the final files with revisions to ensure complete satisfaction.</p>
                 </div>
             </div>
         </section>
 
-        <div class="scroll-spacer" style="height: 20vh;"></div>
+        <div class="scroll-spacer"></div>
 
         <!-- Testimonials -->
         <section class="testimonials-section" id="testimonials">
-            
+
             <!-- Trust Stats -->
-            <div class="trust-stats-container" data-aos="fade-up">
+            <div class="trust-stats-container reveal-item">
                 <div class="trust-stat">
                     <h3 class="stat-number" data-target="150">0</h3>
                     <span class="stat-label">Happy Clients</span>
@@ -365,193 +437,189 @@
                     <span class="stat-label">Projects Delivered</span>
                 </div>
                 <div class="trust-stat">
-                    <h3 class="stat-number" data-target="99">0</h3><h3 class="stat-percent">%</h3>
+                    <div class="stat-inline">
+                        <h3 class="stat-number" data-target="99">0</h3><h3 class="stat-percent">%</h3>
+                    </div>
                     <span class="stat-label">Client Satisfaction</span>
                 </div>
                 <div class="trust-stat">
-                    <h3 class="stat-number" data-target="85">0</h3><h3 class="stat-percent">%</h3>
+                    <div class="stat-inline">
+                        <h3 class="stat-number" data-target="85">0</h3><h3 class="stat-percent">%</h3>
+                    </div>
                     <span class="stat-label">Repeat Clients</span>
                 </div>
             </div>
 
-            <div class="section-header center" data-aos="fade-up">
+            <div class="section-header center reveal-item">
                 <span class="section-label">TESTIMONIALS</span>
                 <h2 class="section-title">What Clients Say<span class="title-underline"></span></h2>
                 <p class="section-desc">Real feedback from clients I've had the pleasure of working with.</p>
             </div>
-            
-            <div class="premium-testimonials-wrapper" data-aos="fade-up" data-aos-delay="200">
+
+            <div class="premium-testimonials-wrapper reveal-item">
                 <div class="premium-testimonials-track" id="testimonialsTrack">
-                    
-                    <!-- Original 3 Testimonials -->
+
                     <div class="premium-test-card" data-full-review="Vivek's editing skills are next level! My videos have never looked this professional. Highly recommended. The collaboration was incredibly smooth and the final result exceeded all expectations." data-project="YouTube Video Editing">
                         <div class="client-info">
-                            <img src="https://i.pravatar.cc/150?img=11" alt="Aman Verma" class="client-avatar">
+                            <img src="https://i.pravatar.cc/150?img=11" width="60" height="60" loading="lazy" decoding="async" alt="Aman Verma" class="client-avatar">
                             <div class="client-details">
                                 <h4 class="client-name">Aman Verma</h4>
                                 <span class="client-role">YouTuber</span>
                             </div>
                         </div>
                         <div class="stars">
-                            <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                            <svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg>
                         </div>
                         <p class="review-preview">Vivek's editing skills are next level! My videos have never looked this professional. Highly recommended...</p>
-                        <button class="read-review-btn">Read Full Review <i class="ph ph-arrow-right"></i></button>
+                        <button type="button" class="read-review-btn">Read Full Review <svg class="ico"><use href="#i-arrow-right"/></svg></button>
                     </div>
 
-                    <div class="premium-test-card" data-full-review="The thumbnails and designs created by VivekVisuals gave our brand a whole new identity. Amazing work! The engagement on our channel skyrocketed after we implemented the new visual direction." data-project="Brand Identity & Thumbnails">
+                    <div class="premium-test-card" data-full-review="The thumbnails and designs created by VivekVisuals gave our brand a whole new identity. Amazing work! The engagement on our channel skyrocketed after we implemented the new visual direction." data-project="Brand Identity &amp; Thumbnails">
                         <div class="client-info">
-                            <img src="https://i.pravatar.cc/150?img=5" alt="Neha Sharma" class="client-avatar">
+                            <img src="https://i.pravatar.cc/150?img=5" width="60" height="60" loading="lazy" decoding="async" alt="Neha Sharma" class="client-avatar">
                             <div class="client-details">
                                 <h4 class="client-name">Neha Sharma</h4>
                                 <span class="client-role">Brand Owner</span>
                             </div>
                         </div>
                         <div class="stars">
-                            <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                            <svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg>
                         </div>
                         <p class="review-preview">The thumbnails and designs created by VivekVisuals gave our brand a whole new identity. Amazing work!...</p>
-                        <button class="read-review-btn">Read Full Review <i class="ph ph-arrow-right"></i></button>
+                        <button type="button" class="read-review-btn">Read Full Review <svg class="ico"><use href="#i-arrow-right"/></svg></button>
                     </div>
 
                     <div class="premium-test-card" data-full-review="From motion graphics to video editing, everything is handled with creativity and perfection. Vivek is incredibly professional and always delivers on time, if not early." data-project="Motion Graphics Package">
                         <div class="client-info">
-                            <img src="https://i.pravatar.cc/150?img=8" alt="Rahul Singh" class="client-avatar">
+                            <img src="https://i.pravatar.cc/150?img=8" width="60" height="60" loading="lazy" decoding="async" alt="Rahul Singh" class="client-avatar">
                             <div class="client-details">
                                 <h4 class="client-name">Rahul Singh</h4>
                                 <span class="client-role">Entrepreneur</span>
                             </div>
                         </div>
                         <div class="stars">
-                            <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                            <svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg>
                         </div>
                         <p class="review-preview">From motion graphics to video editing, everything is handled with creativity and perfection...</p>
-                        <button class="read-review-btn">Read Full Review <i class="ph ph-arrow-right"></i></button>
+                        <button type="button" class="read-review-btn">Read Full Review <svg class="ico"><use href="#i-arrow-right"/></svg></button>
                     </div>
 
-                    <!-- Client 4: Rahul Sharma -->
-                    <div class="premium-test-card" data-full-review="Working with Vivek was an outstanding experience. His design sense, creativity and attention to detail helped elevate our brand presence significantly. Every deliverable was polished, professional and delivered on time. Highly recommended for anyone looking for quality creative work." data-project="Brand Presence & Design">
+                    <div class="premium-test-card" data-full-review="Working with Vivek was an outstanding experience. His design sense, creativity and attention to detail helped elevate our brand presence significantly. Every deliverable was polished, professional and delivered on time. Highly recommended for anyone looking for quality creative work." data-project="Brand Presence &amp; Design">
                         <div class="client-info">
-                            <img src="client_rahul.jpg" alt="Rahul Sharma" class="client-avatar">
+                            <img src="assets/client_rahul.jpg" width="60" height="60" loading="lazy" decoding="async" alt="Rahul Sharma" class="client-avatar">
                             <div class="client-details">
                                 <h4 class="client-name">Rahul Sharma</h4>
                                 <span class="client-role">Founder, Digital Growth Media</span>
                             </div>
                         </div>
                         <div class="stars">
-                            <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                            <svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg>
                         </div>
                         <p class="review-preview">Working with Vivek was an outstanding experience. His design sense, creativity and attention to detail helped elevate our brand presence significantly...</p>
-                        <button class="read-review-btn">Read Full Review <i class="ph ph-arrow-right"></i></button>
+                        <button type="button" class="read-review-btn">Read Full Review <svg class="ico"><use href="#i-arrow-right"/></svg></button>
                     </div>
 
-                    <!-- Client 5: Priya Verma -->
                     <div class="premium-test-card" data-full-review="Vivek consistently delivered exceptional designs that aligned perfectly with our marketing campaigns. Communication was smooth, revisions were handled professionally and the final results exceeded expectations." data-project="Marketing Campaign Designs">
                         <div class="client-info">
-                            <img src="client_priya.jpg" alt="Priya Verma" class="client-avatar">
+                            <img src="assets/client_priya.jpg" width="60" height="60" loading="lazy" decoding="async" alt="Priya Verma" class="client-avatar">
                             <div class="client-details">
                                 <h4 class="client-name">Priya Verma</h4>
                                 <span class="client-role">Marketing Manager, Elevate Brands</span>
                             </div>
                         </div>
                         <div class="stars">
-                            <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                            <svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg>
                         </div>
                         <p class="review-preview">Vivek consistently delivered exceptional designs that aligned perfectly with our marketing campaigns. Communication was smooth, revisions were handled professionally...</p>
-                        <button class="read-review-btn">Read Full Review <i class="ph ph-arrow-right"></i></button>
+                        <button type="button" class="read-review-btn">Read Full Review <svg class="ico"><use href="#i-arrow-right"/></svg></button>
                     </div>
 
-                    <!-- Client 6: Arjun Mehta -->
-                    <div class="premium-test-card" data-full-review="The thumbnails and video edits created by Vivek noticeably improved engagement across my content. His understanding of visual storytelling is impressive. I look forward to working together on future projects." data-project="Thumbnails & Video Editing">
+                    <div class="premium-test-card" data-full-review="The thumbnails and video edits created by Vivek noticeably improved engagement across my content. His understanding of visual storytelling is impressive. I look forward to working together on future projects." data-project="Thumbnails &amp; Video Editing">
                         <div class="client-info">
-                            <img src="client_arjun.jpg" alt="Arjun Mehta" class="client-avatar">
+                            <img src="assets/client_arjun.jpg" width="60" height="60" loading="lazy" decoding="async" alt="Arjun Mehta" class="client-avatar">
                             <div class="client-details">
                                 <h4 class="client-name">Arjun Mehta</h4>
                                 <span class="client-role">Content Creator</span>
                             </div>
                         </div>
                         <div class="stars">
-                            <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                            <svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg>
                         </div>
                         <p class="review-preview">The thumbnails and video edits created by Vivek noticeably improved engagement across my content. His understanding of visual storytelling is impressive...</p>
-                        <button class="read-review-btn">Read Full Review <i class="ph ph-arrow-right"></i></button>
+                        <button type="button" class="read-review-btn">Read Full Review <svg class="ico"><use href="#i-arrow-right"/></svg></button>
                     </div>
 
-                    <!-- Client 7: Sneha Kapoor -->
                     <div class="premium-test-card" data-full-review="I was impressed by the creativity and professionalism throughout the project. The designs felt modern, premium and perfectly represented my brand. The entire process was seamless from start to finish." data-project="Brand Identity Design">
                         <div class="client-info">
-                            <img src="client_sneha.jpg" alt="Sneha Kapoor" class="client-avatar">
+                            <img src="assets/client_sneha.jpg" width="60" height="60" loading="lazy" decoding="async" alt="Sneha Kapoor" class="client-avatar">
                             <div class="client-details">
                                 <h4 class="client-name">Sneha Kapoor</h4>
                                 <span class="client-role">Founder, SK Fashion Studio</span>
                             </div>
                         </div>
                         <div class="stars">
-                            <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                            <svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg>
                         </div>
                         <p class="review-preview">I was impressed by the creativity and professionalism throughout the project. The designs felt modern, premium and perfectly represented my brand...</p>
-                        <button class="read-review-btn">Read Full Review <i class="ph ph-arrow-right"></i></button>
+                        <button type="button" class="read-review-btn">Read Full Review <svg class="ico"><use href="#i-arrow-right"/></svg></button>
                     </div>
 
-                    <!-- Client 8: Aman Gupta -->
-                    <div class="premium-test-card" data-full-review="Vivek has an excellent eye for design and branding. His work helped us create a stronger visual identity and improve audience engagement. Fast delivery and outstanding quality." data-project="Visual Identity & Branding">
+                    <div class="premium-test-card" data-full-review="Vivek has an excellent eye for design and branding. His work helped us create a stronger visual identity and improve audience engagement. Fast delivery and outstanding quality." data-project="Visual Identity &amp; Branding">
                         <div class="client-info">
-                            <img src="client_aman.jpg" alt="Aman Gupta" class="client-avatar">
+                            <img src="assets/client_aman.jpg" width="60" height="60" loading="lazy" decoding="async" alt="Aman Gupta" class="client-avatar">
                             <div class="client-details">
                                 <h4 class="client-name">Aman Gupta</h4>
                                 <span class="client-role">CEO, NextWave Solutions</span>
                             </div>
                         </div>
                         <div class="stars">
-                            <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                            <svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg>
                         </div>
                         <p class="review-preview">Vivek has an excellent eye for design and branding. His work helped us create a stronger visual identity and improve audience engagement...</p>
-                        <button class="read-review-btn">Read Full Review <i class="ph ph-arrow-right"></i></button>
+                        <button type="button" class="read-review-btn">Read Full Review <svg class="ico"><use href="#i-arrow-right"/></svg></button>
                     </div>
 
-                    <!-- Client 9: Neha Singh -->
                     <div class="premium-test-card" data-full-review="One of the most reliable creatives I've worked with. Every design was thoughtful, visually appealing and aligned with our objectives. The results were beyond what we initially imagined." data-project="Strategic Visual Design">
                         <div class="client-info">
-                            <img src="client_neha.jpg" alt="Neha Singh" class="client-avatar">
+                            <img src="assets/client_neha.jpg" width="60" height="60" loading="lazy" decoding="async" alt="Neha Singh" class="client-avatar">
                             <div class="client-details">
                                 <h4 class="client-name">Neha Singh</h4>
                                 <span class="client-role">Social Media Strategist</span>
                             </div>
                         </div>
                         <div class="stars">
-                            <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                            <svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg>
                         </div>
                         <p class="review-preview">One of the most reliable creatives I've worked with. Every design was thoughtful, visually appealing and aligned with our objectives...</p>
-                        <button class="read-review-btn">Read Full Review <i class="ph ph-arrow-right"></i></button>
+                        <button type="button" class="read-review-btn">Read Full Review <svg class="ico"><use href="#i-arrow-right"/></svg></button>
                     </div>
 
-                    <!-- Client 10: Rohit Malhotra -->
                     <div class="premium-test-card" data-full-review="Vivek's thumbnail designs and editing work played a major role in improving the overall presentation of my channel. His creativity, speed and consistency make him a valuable creative partner." data-project="YouTube Channel Presentation">
                         <div class="client-info">
-                            <img src="client_rohit.jpg" alt="Rohit Malhotra" class="client-avatar">
+                            <img src="assets/client_rohit.jpg" width="60" height="60" loading="lazy" decoding="async" alt="Rohit Malhotra" class="client-avatar">
                             <div class="client-details">
                                 <h4 class="client-name">Rohit Malhotra</h4>
                                 <span class="client-role">YouTube Creator</span>
                             </div>
                         </div>
                         <div class="stars">
-                            <i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i><i class="ph-fill ph-star"></i>
+                            <svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg><svg class="ico ico-fill"><use href="#i-star"/></svg>
                         </div>
                         <p class="review-preview">Vivek's thumbnail designs and editing work played a major role in improving the overall presentation of my channel. His creativity, speed and consistency...</p>
-                        <button class="read-review-btn">Read Full Review <i class="ph ph-arrow-right"></i></button>
+                        <button type="button" class="read-review-btn">Read Full Review <svg class="ico"><use href="#i-arrow-right"/></svg></button>
                     </div>
 
                 </div>
             </div>
-            
+
             <div class="carousel-indicators">
-                <button class="carousel-btn prev-btn" id="testimonialPrev"><i class="ph ph-caret-left"></i></button>
+                <button type="button" class="carousel-btn prev-btn" id="testimonialPrev" aria-label="Previous testimonial"><svg class="ico"><use href="#i-caret-left"/></svg></button>
                 <div class="carousel-dots" id="testimonialDots"></div>
-                <button class="carousel-btn next-btn" id="testimonialNext"><i class="ph ph-caret-right"></i></button>
+                <button type="button" class="carousel-btn next-btn" id="testimonialNext" aria-label="Next testimonial"><svg class="ico"><use href="#i-caret-right"/></svg></button>
             </div>
         </section>
 
-        <div class="scroll-spacer" style="height: 10vh;"></div>
+        <div class="scroll-spacer scroll-spacer--sm"></div>
 
         <!-- CTA Banner -->
         <section class="cta-banner">
@@ -562,8 +630,8 @@
                 <p>Let's create visuals that<br>get noticed and drive results.</p>
             </div>
             <div class="cta-right">
-                <a href="#" class="btn-dark book-call-btn">Book A Call <i class="ph ph-calendar-plus"></i></a>
-                <a href="#" class="btn-white contact-us-btn">Contact Us <i class="ph ph-arrow-right"></i></a>
+                <a href="#" class="btn-dark book-call-btn">Book A Call <svg class="ico"><use href="#i-calendar"/></svg></a>
+                <a href="#" class="btn-white contact-us-btn">Contact Us <svg class="ico"><use href="#i-arrow-right"/></svg></a>
             </div>
         </section>
 
@@ -572,26 +640,27 @@
             <div class="footer-top">
                 <div class="footer-brand">
                     <div class="logo">
-                        <i class="ph-fill ph-hexagon" style="color: var(--brand-color); font-size: 1.5rem;"></i>
+                        <svg class="ico ico-fill" style="color: var(--brand-color); width: 1.45rem; height: 1.45rem;"><use href="#i-hexagon"/></svg>
                         <span>VIVEKVISUALS</span>
                     </div>
                     <p>Graphic Design. Video Editing.<br>Motion Graphics.</p>
                     <div class="social-icons">
-                        <a href="https://www.instagram.com/vivekvisuals_17?igsi=MXJmb2ZzZHI4ZGJ5cA==" target="_blank"><i class="ph ph-instagram-logo"></i></a>
-                        <a href="https://youtube.com/@acewithvivek17?si=Vt3rl4TCKXpxp3O_" target="_blank"><i class="ph ph-youtube-logo"></i></a>
-                        <a href="https://wa.me/919334727613" target="_blank"><i class="ph ph-whatsapp-logo"></i></a>
-                        <a href="mailto:vivekvisuals9334@gmail.com"><i class="ph ph-envelope-simple"></i></a>
+                        <a href="https://www.instagram.com/vivekvisuals_17?igsi=MXJmb2ZzZHI4ZGJ5cA==" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg class="ico"><use href="#i-instagram"/></svg></a>
+                        <a href="https://youtube.com/@acewithvivek17?si=Vt3rl4TCKXpxp3O_" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><svg class="ico"><use href="#i-youtube"/></svg></a>
+                        <a href="https://wa.me/919334727613" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg class="ico"><use href="#i-whatsapp"/></svg></a>
+                        <a href="mailto:vivekvisuals9334@gmail.com" aria-label="Email"><svg class="ico"><use href="#i-mail"/></svg></a>
                     </div>
                 </div>
                 <div class="footer-links">
                     <div class="footer-col">
                         <h4>Quick Links</h4>
-                        <a href="#">Home</a>
-                        <a href="#">Work</a>
-                        <a href="#">Services</a>
-                        <a href="#">About</a>
-                        <a href="#">Process</a>
-                        <a href="#">Contact</a>
+                        <a href="#home">Home</a>
+                        <a href="#work">Work</a>
+                        <a href="#services">Services</a>
+                        <a href="#about">About</a>
+                        <a href="#process">Process</a>
+                        <a href="#testimonials">Testimonials</a>
+                        <a href="#contact">Contact</a>
                     </div>
                     <div class="footer-col">
                         <h4>Services</h4>
@@ -603,122 +672,118 @@
                     </div>
                     <div class="footer-col">
                         <h4>Let's Connect</h4>
-                        <a href="tel:8825235243" class="contact-link"><i class="ph ph-phone-call"></i> +91 8825235243</a>
-                        <a href="tel:9334727613" class="contact-link"><i class="ph ph-phone-call"></i> +91 9334727613</a>
-                        <a href="mailto:vivekvisuals9334@gmail.com" class="contact-link"><i class="ph ph-envelope-simple"></i> vivekvisuals9334@gmail.com</a>
-                        <a href="#" class="contact-link"><i class="ph ph-map-pin"></i> India</a>
+                        <a href="tel:8825235243" class="contact-link"><svg class="ico"><use href="#i-phone"/></svg> +91 8825235243</a>
+                        <a href="tel:9334727613" class="contact-link"><svg class="ico"><use href="#i-phone"/></svg> +91 9334727613</a>
+                        <a href="mailto:vivekvisuals9334@gmail.com" class="contact-link"><svg class="ico"><use href="#i-mail"/></svg> vivekvisuals9334@gmail.com</a>
+                        <span class="contact-link contact-location"><svg class="ico"><use href="#i-pin"/></svg> India</span>
                     </div>
                 </div>
             </div>
             <div class="footer-bottom">
                 <p>&copy; 2026 VivekVisuals. All Rights Reserved.</p>
                 <div class="footer-legal">
-                    <a href="#">Privacy Policy</a>
-                    <a href="#">Terms & Conditions</a>
+                    <a href="#contact" class="contact-us-trigger">Privacy Policy</a>
+                    <a href="#contact" class="contact-us-trigger">Terms &amp; Conditions</a>
                 </div>
             </div>
         </footer>
     </div>
 
-
-
     <!-- Contact Options Modal -->
-    <div class="modal-overlay" id="contactModal">
-        <div class="modal-content">
-            <button class="modal-close" id="closeContactModal"><i class="ph ph-x"></i></button>
+    <div class="modal-overlay" id="contactModal" aria-hidden="true">
+        <div class="modal-content contact-modal">
+            <button type="button" class="modal-close" id="closeContactModal" aria-label="Close contact modal"><svg class="ico"><use href="#i-x"/></svg></button>
             <h2 class="modal-title">Get In Touch</h2>
             <p class="modal-desc">Choose your preferred way to reach out. We typically reply within a few hours.</p>
-            
+
             <div class="contact-options">
-                <a href="https://wa.me/919334727613" target="_blank" class="contact-option-btn whatsapp">
-                    <i class="ph-fill ph-whatsapp-logo"></i> Message on WhatsApp
+                <a href="https://wa.me/919334727613" target="_blank" rel="noopener noreferrer" class="contact-option-btn whatsapp">
+                    <svg class="ico"><use href="#i-whatsapp"/></svg> Message on WhatsApp
                 </a>
-                <a href="https://www.instagram.com/vivekvisuals_17?igsi=MXJmb2ZzZHI4ZGJ5cA==" target="_blank" class="contact-option-btn insta">
-                    <i class="ph-fill ph-instagram-logo"></i> DM on Instagram
+                <a href="https://www.instagram.com/vivekvisuals_17?igsi=MXJmb2ZzZHI4ZGJ5cA==" target="_blank" rel="noopener noreferrer" class="contact-option-btn insta">
+                    <svg class="ico"><use href="#i-instagram"/></svg> DM on Instagram
                 </a>
                 <a href="tel:9334727613" class="contact-option-btn phone">
-                    <i class="ph-fill ph-phone-call"></i> Call +91 9334727613
+                    <svg class="ico"><use href="#i-phone"/></svg> Call +91 9334727613
                 </a>
                 <a href="tel:8825235243" class="contact-option-btn phone">
-                    <i class="ph-fill ph-phone-call"></i> Call +91 8825235243
+                    <svg class="ico"><use href="#i-phone"/></svg> Call +91 8825235243
                 </a>
                 <a href="mailto:vivekvisuals9334@gmail.com" class="contact-option-btn email">
-                    <i class="ph-fill ph-envelope-simple"></i> Email vivekvisuals9334@gmail.com
+                    <svg class="ico"><use href="#i-mail"/></svg> Email vivekvisuals9334@gmail.com
                 </a>
             </div>
         </div>
     </div>
 
     <!-- Book A Call Modal -->
-    <div class="modal-overlay" id="bookCallModal">
+    <div class="modal-overlay" id="bookCallModal" aria-hidden="true">
         <div class="modal-content book-modal">
-            <button class="modal-close" id="closeBookModal"><i class="ph ph-x"></i></button>
+            <button type="button" class="modal-close" id="closeBookModal" aria-label="Close booking modal"><svg class="ico"><use href="#i-x"/></svg></button>
             <h2 class="modal-title">Book A Discovery Call</h2>
             <p class="modal-desc">Let's discuss how we can elevate your brand with premium visuals.</p>
-            
+
             <div class="book-modal-grid">
-                <!-- Left: Contact Info & Availability -->
                 <div class="book-info-section">
                     <div class="info-card">
-                        <i class="ph-fill ph-phone-call"></i>
+                        <svg class="ico"><use href="#i-phone"/></svg>
                         <h3>Direct Contact</h3>
                         <p>+91 8825235243</p>
                         <a href="tel:8825235243" class="btn-dark small-btn">Call Now</a>
                     </div>
-                    
+
                     <div class="info-card">
-                        <i class="ph-fill ph-whatsapp-logo" style="color: #25D366;"></i>
+                        <svg class="ico" style="color: #25D366;"><use href="#i-whatsapp"/></svg>
                         <h3>WhatsApp</h3>
                         <p>+91 9334727613</p>
-                        <a href="https://wa.me/919334727613" target="_blank" class="btn-dark small-btn">Message</a>
+                        <a href="https://wa.me/919334727613" target="_blank" rel="noopener noreferrer" class="btn-dark small-btn">Message</a>
                     </div>
-                    
+
                     <div class="info-card">
-                        <i class="ph-fill ph-envelope-simple"></i>
+                        <svg class="ico"><use href="#i-mail"/></svg>
                         <h3>Email</h3>
-                        <p>vivekvisuals9334@gmail.com</p>
+                        <p class="email-wrap">vivekvisuals9334@gmail.com</p>
                     </div>
 
                     <div class="availability-card">
-                        <h4><i class="ph ph-clock"></i> Working Hours</h4>
-                        <p>Monday – Saturday</p>
-                        <p class="highlight-time">10:00 AM – 8:00 PM (IST)</p>
+                        <h4><svg class="ico"><use href="#i-clock"/></svg> Working Hours</h4>
+                        <p>Monday &ndash; Saturday</p>
+                        <p class="highlight-time">10:00 AM &ndash; 8:00 PM (IST)</p>
                     </div>
                 </div>
 
-                <!-- Right: Schedule Form -->
                 <div class="book-form-section">
                     <form action="https://formsubmit.co/vivekvisuals9334@gmail.com" method="POST" id="bookingForm" class="project-form book-form">
                         <input type="hidden" name="_captcha" value="false">
                         <input type="hidden" name="_subject" value="New Call Booking Request!">
-                        <input type="hidden" name="_next" value="https://vivekvisuals.com">
+                        <input type="hidden" name="_next" value="https://vivekvisuals.netlify.app">
 
                         <div class="form-row">
                             <div class="input-group">
-                                <label>Full Name *</label>
-                                <input type="text" name="Name" required placeholder="John Doe">
+                                <label for="bookName">Full Name *</label>
+                                <input type="text" id="bookName" name="Name" required placeholder="John Doe">
                             </div>
                             <div class="input-group">
-                                <label>Email Address *</label>
-                                <input type="email" name="Email" required placeholder="john@example.com">
+                                <label for="bookEmail">Email Address *</label>
+                                <input type="email" id="bookEmail" name="Email" required placeholder="john@example.com">
                             </div>
                         </div>
 
                         <div class="form-row">
                             <div class="input-group">
-                                <label>Phone Number *</label>
-                                <input type="tel" name="Phone" required placeholder="+91 9876543210">
+                                <label for="bookPhone">Phone Number *</label>
+                                <input type="tel" id="bookPhone" name="Phone" required placeholder="+91 9876543210">
                             </div>
                             <div class="input-group">
-                                <label>Company/Brand Name</label>
-                                <input type="text" name="Company" placeholder="Optional">
+                                <label for="bookCompany">Company/Brand Name</label>
+                                <input type="text" id="bookCompany" name="Company" placeholder="Optional">
                             </div>
                         </div>
 
                         <div class="form-row">
                             <div class="input-group">
-                                <label>Service Interested In *</label>
-                                <select name="Service" required>
+                                <label for="bookService">Service Interested In *</label>
+                                <select id="bookService" name="Service" required>
                                     <option value="" disabled selected>Select a service</option>
                                     <option value="Graphic Design">Graphic Design</option>
                                     <option value="Video Editing">Video Editing</option>
@@ -729,8 +794,8 @@
                                 </select>
                             </div>
                             <div class="input-group">
-                                <label>Project Budget *</label>
-                                <select name="Budget" required>
+                                <label for="bookBudget">Project Budget *</label>
+                                <select id="bookBudget" name="Budget" required>
                                     <option value="" disabled selected>Select budget</option>
                                     <option value="Under ₹5,000">Under ₹5,000</option>
                                     <option value="₹5,000 - ₹15,000">₹5,000 - ₹15,000</option>
@@ -742,23 +807,23 @@
 
                         <div class="form-row">
                             <div class="input-group">
-                                <label>Preferred Date *</label>
+                                <label for="bookDate">Preferred Date *</label>
                                 <input type="date" name="Date" id="bookDate" required>
                             </div>
                             <div class="input-group">
-                                <label>Preferred Time (10AM - 8PM) *</label>
+                                <label for="bookTime">Preferred Time (10AM - 8PM) *</label>
                                 <input type="time" name="Time" id="bookTime" min="10:00" max="20:00" required>
                             </div>
                         </div>
 
                         <div class="input-group">
-                            <label>Project Details / Message</label>
-                            <textarea name="Message" rows="3" placeholder="Tell me about your vision..."></textarea>
+                            <label for="bookMessage">Project Details / Message</label>
+                            <textarea id="bookMessage" name="Message" rows="3" placeholder="Tell me about your vision..."></textarea>
                         </div>
-                        
+
                         <div class="book-actions">
                             <button type="submit" class="btn-dark send-btn submit-btn">Submit Booking</button>
-                            <button type="button" class="btn-white send-btn whatsapp-btn" id="bookViaWhatsappBtn"><i class="ph-fill ph-whatsapp-logo"></i> Book via WhatsApp</button>
+                            <button type="button" class="btn-white send-btn whatsapp-btn" id="bookViaWhatsappBtn"><svg class="ico"><use href="#i-whatsapp"/></svg> Book via WhatsApp</button>
                         </div>
                     </form>
                 </div>
@@ -766,24 +831,22 @@
         </div>
     </div>
 
-    <!-- Know More About Me Modal (Cinematic Experience) -->
-    <div class="fullscreen-modal" id="knowMoreModal">
-        <button class="modal-close-fs" id="closeKnowMoreModal"><i class="ph ph-x"></i></button>
+    <!-- Know More About Me Modal -->
+    <div class="fullscreen-modal" id="knowMoreModal" aria-hidden="true">
+        <button type="button" class="modal-close-fs" id="closeKnowMoreModal" aria-label="Close about modal"><svg class="ico"><use href="#i-x"/></svg></button>
         <div class="fs-modal-content">
-            
-            <!-- HEADER SECTION -->
+
             <section class="fs-section fs-header">
                 <h1 class="fs-title cinematic-reveal">Meet Vivek Kumar</h1>
-                <p class="fs-subtitle cinematic-reveal" style="animation-delay: 0.2s;">
+                <p class="fs-subtitle cinematic-reveal" style="animation-delay: 0.15s;">
                     Creative Professional &bull; Graphic Designer &bull; Motion Designer &bull; Video Editor &bull; Documentary Editor &bull; 2D Artist
                 </p>
-                <div class="scroll-indicator cinematic-reveal" style="animation-delay: 0.5s;">
+                <div class="scroll-indicator cinematic-reveal" style="animation-delay: 0.35s;">
                     <span>Scroll to explore</span>
-                    <i class="ph ph-arrow-down"></i>
+                    <svg class="ico"><use href="#i-arrow-down"/></svg>
                 </div>
             </section>
 
-            <!-- INTRODUCTION SECTION -->
             <section class="fs-section fs-intro">
                 <div class="fs-container">
                     <h2 class="fs-heading scroll-reveal">Who Am I?</h2>
@@ -796,10 +859,9 @@
                 </div>
             </section>
 
-            <!-- EXPERIENCE SECTION -->
             <section class="fs-section fs-experience">
                 <div class="fs-container">
-                    <h2 class="fs-heading scroll-reveal">Experience & Journey</h2>
+                    <h2 class="fs-heading scroll-reveal">Experience &amp; Journey</h2>
                     <div class="fs-journey-grid">
                         <div class="journey-card slide-left scroll-reveal">
                             <p>My creative journey has been built through continuous learning, experimentation and real-world client work.</p>
@@ -817,33 +879,32 @@
                 </div>
             </section>
 
-            <!-- SERVICES SECTION -->
             <section class="fs-section fs-services">
                 <div class="fs-container">
                     <h2 class="fs-heading scroll-reveal">What I Do</h2>
                     <div class="fs-services-grid">
                         <div class="fs-service-card hover-glow scroll-reveal">
-                            <i class="ph ph-bezier-curve"></i>
+                            <svg class="ico"><use href="#i-pen"/></svg>
                             <h3>Graphic Design</h3>
                             <p>Professional branding, social media creatives, thumbnails, posters and marketing assets.</p>
                         </div>
-                        <div class="fs-service-card hover-glow scroll-reveal" style="transition-delay: 0.1s;">
-                            <i class="ph ph-video-camera"></i>
+                        <div class="fs-service-card hover-glow scroll-reveal">
+                            <svg class="ico"><use href="#i-video"/></svg>
                             <h3>Motion Design</h3>
                             <p>Dynamic animations and engaging motion graphics.</p>
                         </div>
-                        <div class="fs-service-card hover-glow scroll-reveal" style="transition-delay: 0.2s;">
-                            <i class="ph ph-film-strip"></i>
+                        <div class="fs-service-card hover-glow scroll-reveal">
+                            <svg class="ico"><use href="#i-film"/></svg>
                             <h3>Video Editing</h3>
                             <p>High-quality edits for creators, brands and businesses.</p>
                         </div>
-                        <div class="fs-service-card hover-glow scroll-reveal" style="transition-delay: 0.3s;">
-                            <i class="ph ph-camera"></i>
+                        <div class="fs-service-card hover-glow scroll-reveal">
+                            <svg class="ico"><use href="#i-camera"/></svg>
                             <h3>Documentary Editing</h3>
                             <p>Story-driven editing with strong narrative structure.</p>
                         </div>
-                        <div class="fs-service-card hover-glow scroll-reveal" style="transition-delay: 0.4s;">
-                            <i class="ph ph-pencil-line"></i>
+                        <div class="fs-service-card hover-glow scroll-reveal">
+                            <svg class="ico"><use href="#i-edit"/></svg>
                             <h3>2D Art</h3>
                             <p>Creative illustrations and artistic visual concepts.</p>
                         </div>
@@ -851,7 +912,6 @@
                 </div>
             </section>
 
-            <!-- WORK ETHICS SECTION -->
             <section class="fs-section fs-ethics">
                 <div class="fs-container">
                     <h2 class="fs-heading scroll-reveal">What Clients Appreciate</h2>
@@ -884,7 +944,6 @@
                 </div>
             </section>
 
-            <!-- VISION SECTION -->
             <section class="fs-section fs-vision">
                 <div class="fs-container center">
                     <h2 class="fs-heading scroll-reveal">My Vision</h2>
@@ -896,98 +955,135 @@
                 </div>
             </section>
 
-            <!-- CONTACT CTA SECTION -->
             <section class="fs-section fs-cta">
                 <div class="fs-container center">
                     <h2 class="fs-heading scroll-reveal">Let's Create Something Amazing Together</h2>
                     <p class="fs-cta-desc scroll-reveal">If you're looking for a dedicated creative professional who values quality, creativity and results, I'd love to hear about your project.</p>
                     <div class="fs-actions scroll-reveal">
-                        <button class="btn-primary book-call-btn" id="fsBookCallBtn">Book A Call</button>
+                        <button type="button" class="btn-primary book-call-btn" id="fsBookCallBtn">Book A Call</button>
                         <a href="mailto:vivekvisuals9334@gmail.com" class="btn-outline">Contact Me</a>
                     </div>
                 </div>
             </section>
-            
+
         </div>
     </div>
 
-    <!-- Image Lightbox Modal (For regular projects) -->
-    <div class="modal-overlay" id="imageLightboxModal">
-        <button class="modal-close-fs" id="closeLightboxModal"><i class="ph ph-x"></i></button>
+    <!-- Image Lightbox Modal -->
+    <div class="modal-overlay" id="imageLightboxModal" aria-hidden="true">
+        <button type="button" class="modal-close-fs" id="closeLightboxModal" aria-label="Close image lightbox"><svg class="ico"><use href="#i-x"/></svg></button>
         <div class="lightbox-content">
             <img src="" id="lightboxImage" alt="Project Image" class="lightbox-img">
         </div>
     </div>
 
     <!-- 1. FULLSCREEN THUMBNAIL GALLERY MODAL -->
-    <div class="fullscreen-modal" id="thumbnailGalleryModal">
-        <button class="modal-close-fs" id="closeGalleryModal"><i class="ph ph-x"></i></button>
-        <div class="fs-modal-content" style="max-width: 1400px; padding-top: 100px;">
+    <div class="fullscreen-modal" id="thumbnailGalleryModal" aria-hidden="true">
+        <button type="button" class="modal-close-fs" id="closeGalleryModal" aria-label="Close gallery"><svg class="ico"><use href="#i-x"/></svg></button>
+        <div class="fs-modal-content gallery-modal-inner">
             <div class="gallery-header cinematic-reveal">
                 <span class="section-label">PORTFOLIO</span>
                 <h2 class="fs-heading" id="galleryDynamicTitle">Gallery</h2>
                 <p id="galleryDynamicDesc">A collection of premium designs.</p>
             </div>
-            
-            <div class="thumbnail-gallery-grid" id="galleryGrid">
-                <!-- Dynamically populated by JS -->
-            </div>
+
+            <div class="thumbnail-gallery-grid" id="galleryGrid"></div>
         </div>
     </div>
 
-    <!-- 2. GALLERY VIEWER LIGHTBOX (For Gallery Items) -->
-    <div class="modal-overlay" id="galleryViewerModal" style="z-index: 10005;">
+    <!-- 2. GALLERY VIEWER LIGHTBOX -->
+    <div class="modal-overlay" id="galleryViewerModal" style="z-index: 10005;" aria-hidden="true">
         <div class="viewer-top-bar">
             <div class="viewer-counter"><span id="viewerCurrent">1</span> / <span id="viewerTotal">5</span></div>
-            <button class="modal-close-fs" id="closeViewerModal" style="position: relative; top: 0; right: 0;"><i class="ph ph-x"></i></button>
+            <button type="button" class="modal-close-fs" id="closeViewerModal" style="position: relative; top: 0; right: 0;" aria-label="Close viewer"><svg class="ico"><use href="#i-x"/></svg></button>
         </div>
-        
-        <button class="viewer-nav-btn prev" id="viewerPrevBtn"><i class="ph ph-caret-left"></i></button>
-        <button class="viewer-nav-btn next" id="viewerNextBtn"><i class="ph ph-caret-right"></i></button>
-        
+
+        <button type="button" class="viewer-nav-btn prev" id="viewerPrevBtn" aria-label="Previous image"><svg class="ico"><use href="#i-caret-left"/></svg></button>
+        <button type="button" class="viewer-nav-btn next" id="viewerNextBtn" aria-label="Next image"><svg class="ico"><use href="#i-caret-right"/></svg></button>
+
         <div class="viewer-content">
             <div class="viewer-img-wrapper">
                 <img src="" id="viewerImage" alt="Thumbnail View">
-                <!-- Hidden img for preloading -->
-                <img src="" id="preloadImage" style="display: none;">
+                <img src="" id="preloadImage" style="display: none;" alt="">
             </div>
         </div>
     </div>
 
-    <!-- Standalone Video Modal -->
-    <div class="fullscreen-modal" id="videoStandaloneModal">
-        <div class="modal-overlay"></div>
-        <button class="close-modal-btn" id="closeVideoModal"><i class="ph ph-x"></i></button>
-        
-        <div class="viewer-content">
-            <div class="viewer-img-wrapper" style="background: transparent; display:flex; justify-content:center; align-items:center; box-shadow: none;">
-                <video id="standaloneVideoPlayer" src="song%20taal%20se%20taal%20mila%20animated%20by%20me.mp4" controls style="max-width:100%; max-height:85vh; border-radius:12px; box-shadow:0 20px 60px rgba(0,0,0,0.8); outline:none; background: #000;"></video>
+    <!-- Video Editing Multi-Video Gallery Modal -->
+    <div class="fullscreen-modal" id="videoGalleryModal" aria-hidden="true">
+        <button type="button" class="modal-close-fs" id="closeVideoGalleryModal" aria-label="Close video gallery"><svg class="ico"><use href="#i-x"/></svg></button>
+        <div class="fs-modal-content gallery-modal-inner">
+            <div class="gallery-header cinematic-reveal">
+                <span class="section-label">VIDEO EDITING PORTFOLIO</span>
+                <h2 class="fs-heading">Video Showcase</h2>
+                <p>Click any video below to watch smoothly with zero lag.</p>
+            </div>
+
+            <div class="video-filter-pills" id="videoFilterPills"></div>
+            <div class="video-gallery-grid" id="videoGalleryGrid"></div>
+        </div>
+    </div>
+
+    <!-- Standalone Video Player Modal (lazy-loads MP4 / YouTube / Vimeo / Drive only on click) -->
+    <div class="fullscreen-modal" id="videoStandaloneModal" style="z-index: 10010;" aria-hidden="true">
+        <div class="viewer-top-bar">
+            <div class="viewer-counter" id="videoPlayerCounter">1 / 1</div>
+            <button type="button" class="modal-close-fs close-modal-btn" id="closeVideoModal" style="position: relative; top: 0; right: 0;" aria-label="Close video player"><svg class="ico"><use href="#i-x"/></svg></button>
+        </div>
+
+        <button type="button" class="viewer-nav-btn prev" id="videoPrevBtn" aria-label="Previous video"><svg class="ico"><use href="#i-caret-left"/></svg></button>
+        <button type="button" class="viewer-nav-btn next" id="videoNextBtn" aria-label="Next video"><svg class="ico"><use href="#i-caret-right"/></svg></button>
+
+        <div class="viewer-content video-modal-content">
+            <div class="video-player-stage">
+                <div class="video-embed-frame" id="videoEmbedFrame" style="display: none;">
+                    <iframe id="standaloneIframePlayer" title="Video Player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
+                <video id="standaloneVideoPlayer" poster="assets/video-poster.jpg" preload="metadata" controls playsinline style="display: none;"></video>
+            </div>
+            <div class="video-player-meta">
+                <span class="video-meta-cat" id="videoMetaCat"></span>
+                <h3 class="video-meta-title" id="videoMetaTitle"></h3>
+                <p class="video-meta-desc" id="videoMetaDesc"></p>
             </div>
         </div>
     </div>
 
     <!-- Hero Showcase Modal -->
-    <div class="fullscreen-modal" id="heroShowcaseModal">
-        <div class="modal-overlay"></div>
-        <button class="close-modal-btn" id="closeHeroShowcaseModal"><i class="ph ph-x"></i></button>
-        
+    <div class="fullscreen-modal" id="heroShowcaseModal" aria-hidden="true">
+        <button type="button" class="modal-close-fs close-modal-btn" id="closeHeroShowcaseModal" aria-label="Close showcase"><svg class="ico"><use href="#i-x"/></svg></button>
+
         <div class="hero-showcase-content">
             <div class="hero-showcase-img-wrapper">
-                <img src="file_00000000c6b08206b2d0c3bdea6b64b0.png" alt="Vivek Visuals" id="heroShowcaseImg">
+                <img src="assets/hero-portrait.jpg" loading="lazy" decoding="async" alt="Vivek Visuals" id="heroShowcaseImg">
             </div>
             <div class="hero-showcase-text">
                 <h2 class="showcase-title">VIVEK VISUALS</h2>
-                <p class="showcase-tagline">Founder & Creative Director</p>
+                <p class="showcase-tagline">Founder &amp; Creative Director</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Info Modal -->
+    <div class="modal-overlay" id="projectDetailModal" aria-hidden="true">
+        <div class="modal-content project-detail-modal">
+            <button type="button" class="modal-close" id="closeProjectDetailModal" aria-label="Close project details"><svg class="ico"><use href="#i-x"/></svg></button>
+            <span class="section-label" id="pdCategory">PORTFOLIO CATEGORY</span>
+            <h2 class="modal-title" id="pdTitle">Project Title</h2>
+            <p class="modal-desc" id="pdDesc"></p>
+            <div class="pd-highlights" id="pdHighlights"></div>
+            <div class="pd-actions">
+                <a href="#" class="btn-primary book-call-btn" id="pdBookBtn">Request Similar Work <svg class="ico"><use href="#i-arrow-right"/></svg></a>
+                <a href="https://wa.me/919334727613" target="_blank" rel="noopener noreferrer" class="btn-outline"><svg class="ico"><use href="#i-whatsapp"/></svg> Chat on WhatsApp</a>
             </div>
         </div>
     </div>
 
     <!-- Premium Review Showcase Modal -->
-    <div class="fullscreen-modal" id="reviewShowcaseModal">
-        <div class="modal-overlay"></div>
+    <div class="fullscreen-modal" id="reviewShowcaseModal" aria-hidden="true">
         <div class="review-showcase-container">
-            <button class="modal-close-fs" id="closeReviewModal"><i class="ph ph-x"></i></button>
-            
+            <button type="button" class="modal-close-fs" id="closeReviewModal" aria-label="Close review"><svg class="ico"><use href="#i-x"/></svg></button>
+
             <div class="review-case-study">
                 <div class="review-header">
                     <img src="" alt="Client" id="rsClientAvatar" class="rs-avatar">
@@ -996,7 +1092,7 @@
                         <span id="rsClientRole" class="rs-role">Client Role</span>
                     </div>
                 </div>
-                
+
                 <div class="rs-meta">
                     <div class="rs-meta-item">
                         <span class="rs-meta-label">Project Type</span>
@@ -1004,25 +1100,19 @@
                     </div>
                     <div class="rs-meta-item">
                         <span class="rs-meta-label">Rating</span>
-                        <div class="rs-stars" id="rsStars">
-                            <!-- Injected by JS -->
-                        </div>
+                        <div class="rs-stars" id="rsStars"></div>
                     </div>
                 </div>
 
                 <div class="rs-content-wrapper">
                     <p class="rs-quote-mark">"</p>
-                    <div id="rsFullReview" class="rs-full-text">
-                        <!-- Injected by JS line by line -->
-                    </div>
+                    <div id="rsFullReview" class="rs-full-text"></div>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- AOS Animation Library & Panzoom -->
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script src="https://unpkg.com/panzoom@9.4.0/dist/panzoom.min.js"></script>
-    <script src="script.js"></script>
+    <script defer src="videos.js?v=1"></script>
+    <script defer src="script.js?v=5"></script>
 </body>
 </html>
