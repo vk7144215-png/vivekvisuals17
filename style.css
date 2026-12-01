@@ -732,7 +732,7 @@ a {
 }
 
 .thumb-5 {
-    background: url('https://plain-apac-prod-public.komododecks.com/202609/02/qiAGqJN7hfmQB7pzrm7h/image.jpg') center / cover no-repeat;
+    background: #141419;
 }
 
 .thumb-editorial {
@@ -2041,6 +2041,10 @@ a {
     aspect-ratio: 16 / 9;
     display: block;
     transition: transform 0.35s ease;
+}
+
+.thumbnail-gallery-grid.is-posters .gallery-item img {
+    aspect-ratio: 4 / 5;
 }
 
 .gallery-item:hover img {

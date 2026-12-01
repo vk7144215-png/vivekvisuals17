@@ -439,14 +439,15 @@
         "sm-design-card": {
             title: "Social Media Design",
             desc: "High-impact social media creatives designed to engage audiences and build brands.",
+            isPosters: true,
             images: [
-                "https://plain-apac-prod-public.komododecks.com/202609/02/qiAGqJN7hfmQB7pzrm7h/image.jpg",
-                "https://plain-apac-prod-public.komododecks.com/202609/02/cC4XwXebRTkpIovlEEfN/image.jpg",
-                "https://plain-apac-prod-public.komododecks.com/202609/02/8GwihdzBo7TtI3FyvhsG/image.jpg",
-                "https://plain-apac-prod-public.komododecks.com/202609/02/dviJyfu9buB7u1rzI0Hz/image.jpg",
-                "https://plain-apac-prod-public.komododecks.com/202609/02/xEtrtzeExc4PbsifcEd6/image.jpg",
-                "https://plain-apac-prod-public.komododecks.com/202609/02/klnCZYhaylKjuzKol8Dh/image.jpg",
-                "https://plain-apac-prod-public.komododecks.com/202609/02/msaDOqQdQY2mrI2eREzQ/image.jpg"
+                "assets/posters/sm-1.jpg",
+                "assets/posters/sm-2.jpg",
+                "assets/posters/sm-3.jpg",
+                "assets/posters/sm-4.jpg",
+                "assets/posters/sm-5.jpg",
+                "assets/posters/sm-6.jpg",
+                "assets/posters/sm-7.jpg"
             ]
         }
     };
@@ -595,6 +596,7 @@
         galleryDynamicTitle.textContent = data.title;
         galleryDynamicDesc.textContent = data.desc;
         viewerTotal.textContent = String(data.images.length);
+        galleryGrid.classList.toggle("is-posters", Boolean(data.isPosters));
 
         galleryGrid.innerHTML = data.images.map((src, index) => `
             <div class="gallery-item" data-index="${index}" role="button" tabindex="0">
@@ -622,84 +624,106 @@
         openModal(thumbnailGalleryModal);
     }
 
-    // Auto-rotating YouTube Thumbnail Preview (One-by-One) + Preload for Instant Open
-    const ytThumbCard = document.getElementById("yt-thumbnails-card");
-    const ytSlideA = document.getElementById("ytSlideA");
-    const ytSlideB = document.getElementById("ytSlideB");
-    const ytPreviewDots = document.getElementById("ytPreviewDots");
-    const ytThumbCountBadge = document.getElementById("ytThumbCountBadge");
-    const ytImages = galleriesData["yt-thumbnails-card"] ? galleriesData["yt-thumbnails-card"].images : [];
+    /** Initialize auto-rotating crossfade preview and background image preloading for a gallery card. */
+    function initAutoPreviewCard({ cardId, slideAId, slideBId, dotsId, badgeId, unitLabel, images, intervalMs }) {
+        const card = document.getElementById(cardId);
+        const slideA = document.getElementById(slideAId);
+        const slideB = document.getElementById(slideBId);
+        const dots = document.getElementById(dotsId);
+        const badge = document.getElementById(badgeId);
 
-    if (ytThumbCard && ytSlideA && ytSlideB && ytImages.length > 0) {
-        if (ytThumbCountBadge) {
-            ytThumbCountBadge.textContent = `${ytImages.length} Thumbnails`;
+        if (!card || !slideA || !slideB || !images || images.length === 0) return;
+
+        if (badge) {
+            badge.textContent = `${images.length} ${unitLabel}`;
         }
-        if (ytPreviewDots) {
-            ytPreviewDots.innerHTML = ytImages.map((_, i) => `<span class="yt-preview-dot${i === 0 ? " active" : ""}"></span>`).join("");
+        if (dots) {
+            dots.innerHTML = images.map((_, i) => `<span class="yt-preview-dot${i === 0 ? " active" : ""}"></span>`).join("");
         }
 
-        // Preload thumbnails quietly so opening gallery is instantaneous
-        const preloadYtThumbs = () => {
-            ytImages.forEach((src) => {
+        const preloadSet = () => {
+            images.forEach((src) => {
                 const img = new Image();
                 img.decoding = "async";
                 img.src = src;
             });
         };
         if (document.readyState === "complete") {
-            preloadYtThumbs();
+            preloadSet();
         } else {
-            window.addEventListener("load", preloadYtThumbs, { once: true });
+            window.addEventListener("load", preloadSet, { once: true });
         }
 
-        if (!prefersReducedMotion && ytImages.length > 1) {
-            let ytIdx = 0;
-            let showingA = true;
-            let ytPaused = false;
-            let ytVisible = true;
+        if (prefersReducedMotion || images.length <= 1) return;
 
-            const advanceYtSlide = () => {
-                if (ytPaused || !ytVisible || document.body.classList.contains("modal-open")) return;
-                ytIdx = (ytIdx + 1) % ytImages.length;
-                const incoming = showingA ? ytSlideB : ytSlideA;
-                const outgoing = showingA ? ytSlideA : ytSlideB;
+        let activeIdx = 0;
+        let showingA = true;
+        let paused = false;
+        let visible = true;
 
-                const commitSwap = () => {
-                    incoming.classList.add("is-active");
-                    outgoing.classList.remove("is-active");
-                    showingA = !showingA;
-                    if (ytPreviewDots) {
-                        Array.from(ytPreviewDots.children).forEach((d, i) => {
-                            d.classList.toggle("active", i === ytIdx);
-                        });
-                    }
-                };
+        const advanceSlide = () => {
+            if (paused || !visible || document.body.classList.contains("modal-open")) return;
+            activeIdx = (activeIdx + 1) % images.length;
+            const incoming = showingA ? slideB : slideA;
+            const outgoing = showingA ? slideA : slideB;
 
-                if (incoming.getAttribute("src") !== ytImages[ytIdx]) {
-                    incoming.onload = commitSwap;
-                    incoming.src = ytImages[ytIdx];
-                    if (incoming.complete && incoming.naturalWidth > 0) {
-                        incoming.onload = null;
-                        commitSwap();
-                    }
-                } else {
-                    commitSwap();
+            const commitSwap = () => {
+                incoming.classList.add("is-active");
+                outgoing.classList.remove("is-active");
+                showingA = !showingA;
+                if (dots) {
+                    Array.from(dots.children).forEach((d, i) => {
+                        d.classList.toggle("active", i === activeIdx);
+                    });
                 }
             };
 
-            ytThumbCard.addEventListener("mouseenter", () => { ytPaused = true; });
-            ytThumbCard.addEventListener("mouseleave", () => { ytPaused = false; });
-
-            if ("IntersectionObserver" in window) {
-                const visObs = new IntersectionObserver((entries) => {
-                    entries.forEach((en) => { ytVisible = en.isIntersecting; });
-                }, { threshold: 0.1 });
-                visObs.observe(ytThumbCard);
+            if (incoming.getAttribute("src") !== images[activeIdx]) {
+                incoming.onload = commitSwap;
+                incoming.src = images[activeIdx];
+                if (incoming.complete && incoming.naturalWidth > 0) {
+                    incoming.onload = null;
+                    commitSwap();
+                }
+            } else {
+                commitSwap();
             }
+        };
 
-            setInterval(advanceYtSlide, 2500);
+        card.addEventListener("mouseenter", () => { paused = true; });
+        card.addEventListener("mouseleave", () => { paused = false; });
+
+        if ("IntersectionObserver" in window) {
+            const visObs = new IntersectionObserver((entries) => {
+                entries.forEach((en) => { visible = en.isIntersecting; });
+            }, { threshold: 0.1 });
+            visObs.observe(card);
         }
+
+        setInterval(advanceSlide, intervalMs);
     }
+
+    initAutoPreviewCard({
+        cardId: "yt-thumbnails-card",
+        slideAId: "ytSlideA",
+        slideBId: "ytSlideB",
+        dotsId: "ytPreviewDots",
+        badgeId: "ytThumbCountBadge",
+        unitLabel: "Thumbnails",
+        images: galleriesData["yt-thumbnails-card"].images,
+        intervalMs: 2500
+    });
+
+    initAutoPreviewCard({
+        cardId: "sm-design-card",
+        slideAId: "smSlideA",
+        slideBId: "smSlideB",
+        dotsId: "smPreviewDots",
+        badgeId: "smPosterCountBadge",
+        unitLabel: "Posters",
+        images: galleriesData["sm-design-card"].images,
+        intervalMs: 2700
+    });
 
     if (galleryGrid) {
         Object.keys(galleriesData).forEach((key) => {
