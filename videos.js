@@ -284,7 +284,7 @@ window.VIVEK_VIDEOS = [
         "category":  "Motion \u0026 Song Edit",
         "duration":  "Animated Edit",
         "videoUrl":  "song%20taal%20se%20taal%20mila%20animated%20by%20me.mp4",
-        "thumbnail":  "assets/video-poster.jpg",
+        "thumbnail":  "assets/taal-se-taal-mila-thumb.jpg",
         "description":  "Rhythm-synced song visualization, lyrical motion graphics, and seamless visual transitions."
     }
 ];
