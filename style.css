@@ -641,8 +641,10 @@ a {
 
 .projects-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(18px, 2.5vw, 28px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(20px, 3vw, 34px);
+    max-width: 980px;
+    margin: 0 auto;
 }
 
 .project-card {
@@ -2023,6 +2025,7 @@ a {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
     padding-bottom: 72px;
+    align-items: start;
 }
 
 .gallery-item {
@@ -2043,8 +2046,12 @@ a {
     transition: transform 0.35s ease;
 }
 
-.thumbnail-gallery-grid.is-posters .gallery-item img {
+.gallery-item--poster img {
     aspect-ratio: 4 / 5;
+}
+
+.gallery-item--thumb img {
+    aspect-ratio: 16 / 9;
 }
 
 .gallery-item:hover img {

@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"></noscript>
 
-    <link rel="stylesheet" href="style.css?v=7">
+    <link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
     <!-- Zero-latency Inline SVG Icon Sprite -->
@@ -199,18 +199,6 @@
             </div>
 
             <div class="projects-grid">
-                <div class="project-card reveal-item" id="yt-thumbnails-card" role="button" tabindex="0">
-                    <div class="project-img-placeholder thumb-1" id="ytThumbPreviewBox">
-                        <img src="assets/thumbnails/yt-1.jpg" alt="YouTube Thumbnail Preview" decoding="async" class="yt-preview-slide is-active" id="ytSlideA">
-                        <img src="assets/thumbnails/yt-2.jpg" alt="YouTube Thumbnail Preview" decoding="async" class="yt-preview-slide" id="ytSlideB">
-                        <span class="video-count-badge" id="ytThumbCountBadge">5 Thumbnails</span>
-                        <div class="yt-preview-dots" id="ytPreviewDots" aria-hidden="true"></div>
-                    </div>
-                    <div class="project-info">
-                        <span>YouTube Thumbnails</span>
-                        <svg class="ico"><use href="#i-arrow-right"/></svg>
-                    </div>
-                </div>
                 <div class="project-card reveal-item" id="video-editing-card" role="button" tabindex="0">
                     <div class="project-img-placeholder thumb-2">
                         <img src="assets/taal-se-taal-mila-thumb.jpg" alt="Video Editing Showcase" loading="lazy" decoding="async" class="project-poster-img">
@@ -224,42 +212,15 @@
                         <svg class="ico"><use href="#i-arrow-right"/></svg>
                     </div>
                 </div>
-                <div class="project-card reveal-item" id="motion-graphics-card" role="button" tabindex="0">
-                    <div class="project-img-placeholder thumb-3 thumb-editorial">
-                        <div class="thumb-editorial-badge"><svg class="ico"><use href="#i-layers"/></svg><span>After Effects &bull; 60 FPS</span></div>
-                    </div>
-                    <div class="project-info">
-                        <span>Motion Graphics</span>
-                        <svg class="ico"><use href="#i-arrow-right"/></svg>
-                    </div>
-                </div>
-                <div class="project-card reveal-item" id="brand-identity-card" role="button" tabindex="0">
-                    <div class="project-img-placeholder thumb-4 thumb-editorial">
-                        <div class="thumb-editorial-badge"><svg class="ico"><use href="#i-pen"/></svg><span>Visual Systems</span></div>
-                    </div>
-                    <div class="project-info">
-                        <span>Brand Identity</span>
-                        <svg class="ico"><use href="#i-arrow-right"/></svg>
-                    </div>
-                </div>
                 <div class="project-card reveal-item" id="sm-design-card" role="button" tabindex="0">
                     <div class="project-img-placeholder thumb-5" id="smPosterPreviewBox">
-                        <img src="assets/posters/sm-1.jpg" alt="Social Media Poster Preview" decoding="async" class="yt-preview-slide is-active" id="smSlideA">
-                        <img src="assets/posters/sm-2.jpg" alt="Social Media Poster Preview" decoding="async" class="yt-preview-slide" id="smSlideB">
-                        <span class="video-count-badge" id="smPosterCountBadge">7 Posters</span>
+                        <img src="assets/posters/sm-1.jpg" alt="Graphic Designing Preview" decoding="async" class="yt-preview-slide is-active" id="smSlideA">
+                        <img src="assets/posters/sm-2.jpg" alt="Graphic Designing Preview" decoding="async" class="yt-preview-slide" id="smSlideB">
+                        <span class="video-count-badge" id="smPosterCountBadge">12 Designs</span>
                         <div class="yt-preview-dots" id="smPreviewDots" aria-hidden="true"></div>
                     </div>
                     <div class="project-info">
-                        <span>Social Media Design</span>
-                        <svg class="ico"><use href="#i-arrow-right"/></svg>
-                    </div>
-                </div>
-                <div class="project-card reveal-item" id="ad-creatives-card" role="button" tabindex="0">
-                    <div class="project-img-placeholder thumb-6 thumb-editorial">
-                        <div class="thumb-editorial-badge"><svg class="ico"><use href="#i-megaphone"/></svg><span>High-CTR Campaigns</span></div>
-                    </div>
-                    <div class="project-info">
-                        <span>Advertising Creatives</span>
+                        <span>Graphic Designing</span>
                         <svg class="ico"><use href="#i-arrow-right"/></svg>
                     </div>
                 </div>
@@ -987,16 +948,17 @@
         </div>
     </div>
 
-    <!-- 1. FULLSCREEN THUMBNAIL GALLERY MODAL -->
+    <!-- 1. FULLSCREEN GRAPHIC DESIGNING GALLERY MODAL -->
     <div class="fullscreen-modal" id="thumbnailGalleryModal" aria-hidden="true">
         <button type="button" class="modal-close-fs" id="closeGalleryModal" aria-label="Close gallery"><svg class="ico"><use href="#i-x"/></svg></button>
         <div class="fs-modal-content gallery-modal-inner">
             <div class="gallery-header cinematic-reveal">
                 <span class="section-label">PORTFOLIO</span>
-                <h2 class="fs-heading" id="galleryDynamicTitle">Gallery</h2>
-                <p id="galleryDynamicDesc">A collection of premium designs.</p>
+                <h2 class="fs-heading" id="galleryDynamicTitle">Graphic Designing</h2>
+                <p id="galleryDynamicDesc">A collection of posters and high-CTR thumbnails.</p>
             </div>
 
+            <div class="video-filter-pills" id="galleryFilterPills"></div>
             <div class="thumbnail-gallery-grid" id="galleryGrid"></div>
         </div>
     </div>
@@ -1074,21 +1036,6 @@
         </div>
     </div>
 
-    <!-- Project Info Modal -->
-    <div class="modal-overlay" id="projectDetailModal" aria-hidden="true">
-        <div class="modal-content project-detail-modal">
-            <button type="button" class="modal-close" id="closeProjectDetailModal" aria-label="Close project details"><svg class="ico"><use href="#i-x"/></svg></button>
-            <span class="section-label" id="pdCategory">PORTFOLIO CATEGORY</span>
-            <h2 class="modal-title" id="pdTitle">Project Title</h2>
-            <p class="modal-desc" id="pdDesc"></p>
-            <div class="pd-highlights" id="pdHighlights"></div>
-            <div class="pd-actions">
-                <a href="#" class="btn-primary book-call-btn" id="pdBookBtn">Request Similar Work <svg class="ico"><use href="#i-arrow-right"/></svg></a>
-                <a href="https://wa.me/919334727613" target="_blank" rel="noopener noreferrer" class="btn-outline"><svg class="ico"><use href="#i-whatsapp"/></svg> Chat on WhatsApp</a>
-            </div>
-        </div>
-    </div>
-
     <!-- Premium Review Showcase Modal -->
     <div class="fullscreen-modal" id="reviewShowcaseModal" aria-hidden="true">
         <div class="review-showcase-container">
@@ -1123,6 +1070,6 @@
     </div>
 
     <script defer src="videos.js?v=2"></script>
-    <script defer src="script.js?v=7"></script>
+    <script defer src="script.js?v=8"></script>
 </body>
 </html>

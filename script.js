@@ -325,7 +325,6 @@
         btn.addEventListener("click", (e) => {
             e.preventDefault();
             closeMobileMenu();
-            closeModal(projectDetailModal);
             openModal(bookCallModal);
         });
     });
@@ -422,95 +421,40 @@
     }
 
     // ==========================================
-    // 7. GALLERIES, PANZOOM & PROJECT MODALS
+    // 7. GRAPHIC DESIGNING GALLERY & PANZOOM
     // ==========================================
+    const graphicItems = [
+        { src: "assets/posters/sm-1.jpg", category: "Posters", type: "poster" },
+        { src: "assets/posters/sm-2.jpg", category: "Posters", type: "poster" },
+        { src: "assets/posters/sm-3.jpg", category: "Posters", type: "poster" },
+        { src: "assets/posters/sm-4.jpg", category: "Posters", type: "poster" },
+        { src: "assets/posters/sm-5.jpg", category: "Posters", type: "poster" },
+        { src: "assets/posters/sm-6.jpg", category: "Posters", type: "poster" },
+        { src: "assets/posters/sm-7.jpg", category: "Posters", type: "poster" },
+        { src: "assets/thumbnails/yt-1.jpg", category: "YouTube Thumbnails", type: "thumb" },
+        { src: "assets/thumbnails/yt-2.jpg", category: "YouTube Thumbnails", type: "thumb" },
+        { src: "assets/thumbnails/yt-3.jpg", category: "YouTube Thumbnails", type: "thumb" },
+        { src: "assets/thumbnails/yt-4.jpg", category: "YouTube Thumbnails", type: "thumb" },
+        { src: "assets/thumbnails/yt-5.jpg", category: "YouTube Thumbnails", type: "thumb" }
+    ];
+
     const galleriesData = {
-        "yt-thumbnails-card": {
-            title: "YouTube Thumbnails",
-            desc: "A collection of high-performing thumbnails designed to maximize clicks.",
-            images: [
-                "assets/thumbnails/yt-1.jpg",
-                "assets/thumbnails/yt-2.jpg",
-                "assets/thumbnails/yt-3.jpg",
-                "assets/thumbnails/yt-4.jpg",
-                "assets/thumbnails/yt-5.jpg"
-            ]
-        },
         "sm-design-card": {
-            title: "Social Media Design",
-            desc: "High-impact social media creatives designed to engage audiences and build brands.",
-            isPosters: true,
-            images: [
-                "assets/posters/sm-1.jpg",
-                "assets/posters/sm-2.jpg",
-                "assets/posters/sm-3.jpg",
-                "assets/posters/sm-4.jpg",
-                "assets/posters/sm-5.jpg",
-                "assets/posters/sm-6.jpg",
-                "assets/posters/sm-7.jpg"
-            ]
+            title: "Graphic Designing",
+            desc: "Social media posters, campaign creatives, and high-CTR YouTube thumbnails.",
+            items: graphicItems
         }
     };
 
-    const projectDetailsData = {
-        "motion-graphics-card": {
-            category: "MOTION GRAPHICS",
-            title: "Motion Graphics & Kinetic Design",
-            desc: "Custom After Effects animations, logo reveals, lower thirds, explainer sequences, and smooth 60 FPS visual transitions engineered to hold viewer attention.",
-            tags: ["After Effects", "Kinetic Typography", "Logo Animation", "Explainer Visuals"]
-        },
-        "brand-identity-card": {
-            category: "BRAND IDENTITY",
-            title: "Visual Brand Identity Systems",
-            desc: "Cohesive brand identities built for modern creators and businesses — spanning color systems, typography hierarchy, channel branding, and launch assets.",
-            tags: ["Visual Identity", "Channel Branding", "Brand Guidelines", "Typography"]
-        },
-        "ad-creatives-card": {
-            category: "ADVERTISING CREATIVES",
-            title: "Performance & Ad Creatives",
-            desc: "Scroll-stopping campaign creatives designed for Meta, YouTube, and Instagram ads — focused on clear hierarchy, strong hooks, and conversion.",
-            tags: ["Ad Creatives", "Social Campaigns", "High-CTR Hooks", "Product Showcase"]
-        }
-    };
-
-    const projectDetailModal = document.getElementById("projectDetailModal");
-    const closeProjectDetailModal = document.getElementById("closeProjectDetailModal");
-    const pdCategory = document.getElementById("pdCategory");
-    const pdTitle = document.getElementById("pdTitle");
-    const pdDesc = document.getElementById("pdDesc");
-    const pdHighlights = document.getElementById("pdHighlights");
-
-    Object.keys(projectDetailsData).forEach((id) => {
-        const card = document.getElementById(id);
-        if (!card) return;
-        const trigger = () => {
-            const info = projectDetailsData[id];
-            if (!info || !projectDetailModal) return;
-            pdCategory.textContent = info.category;
-            pdTitle.textContent = info.title;
-            pdDesc.textContent = info.desc;
-            pdHighlights.innerHTML = info.tags.map((t) => `<span class="pd-tag">${t}</span>`).join("");
-            openModal(projectDetailModal);
-        };
-        card.addEventListener("click", trigger);
-        card.addEventListener("keydown", (e) => {
-            if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                trigger();
-            }
-        });
-    });
-
-    if (closeProjectDetailModal) {
-        closeProjectDetailModal.addEventListener("click", () => closeModal(projectDetailModal));
-    }
-
-    let currentGalleryKey = null;
+    let currentGalleryKey = "sm-design-card";
+    let activeGalleryFilter = "All";
+    let filteredGalleryItems = graphicItems.slice();
     let currentGalleryIndex = 0;
     let panzoomInstance = null;
 
     const thumbnailGalleryModal = document.getElementById("thumbnailGalleryModal");
     const closeGalleryModal = document.getElementById("closeGalleryModal");
+    const galleryFilterPills = document.getElementById("galleryFilterPills");
     const galleryGrid = document.getElementById("galleryGrid");
     const galleryDynamicTitle = document.getElementById("galleryDynamicTitle");
     const galleryDynamicDesc = document.getElementById("galleryDynamicDesc");
@@ -559,15 +503,16 @@
     }
 
     function openViewer(index) {
-        if (!currentGalleryKey || !viewerImage) return;
-        const images = galleriesData[currentGalleryKey].images;
+        if (!viewerImage || filteredGalleryItems.length === 0) return;
+        currentGalleryIndex = ((index % filteredGalleryItems.length) + filteredGalleryItems.length) % filteredGalleryItems.length;
         if (panzoomInstance) {
             panzoomInstance.dispose();
             panzoomInstance = null;
         }
         viewerImage.style.transform = "";
         viewerImage.style.opacity = "0";
-        viewerCurrent.textContent = String(index + 1);
+        viewerCurrent.textContent = String(currentGalleryIndex + 1);
+        viewerTotal.textContent = String(filteredGalleryItems.length);
         openModal(galleryViewerModal);
 
         const reveal = () => {
@@ -577,30 +522,44 @@
 
         viewerImage.onload = reveal;
         viewerImage.onerror = reveal;
-        viewerImage.src = images[index];
+        viewerImage.src = filteredGalleryItems[currentGalleryIndex].src;
         if (viewerImage.complete && viewerImage.naturalWidth > 0) {
             reveal();
         }
 
         if (preloadImage) {
-            const nextIdx = (index + 1) % images.length;
-            preloadImage.src = images[nextIdx];
+            const nextIdx = (currentGalleryIndex + 1) % filteredGalleryItems.length;
+            preloadImage.src = filteredGalleryItems[nextIdx].src;
         }
     }
 
-    function openGallery(key) {
-        currentGalleryKey = key;
-        const data = galleriesData[key];
-        if (!data || !galleryGrid) return;
+    function renderGalleryFilterPills(items) {
+        if (!galleryFilterPills) return;
+        const cats = ["All", ...new Set(items.map((it) => it.category))];
+        galleryFilterPills.innerHTML = cats.map((cat) => `
+            <button type="button" class="video-filter-pill ${cat === activeGalleryFilter ? "active" : ""}" data-gcat="${cat}">${cat}</button>
+        `).join("");
 
-        galleryDynamicTitle.textContent = data.title;
-        galleryDynamicDesc.textContent = data.desc;
-        viewerTotal.textContent = String(data.images.length);
-        galleryGrid.classList.toggle("is-posters", Boolean(data.isPosters));
+        galleryFilterPills.querySelectorAll(".video-filter-pill").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                activeGalleryFilter = btn.getAttribute("data-gcat") || "All";
+                renderGalleryFilterPills(items);
+                renderGalleryGrid(items);
+            });
+        });
+    }
 
-        galleryGrid.innerHTML = data.images.map((src, index) => `
-            <div class="gallery-item" data-index="${index}" role="button" tabindex="0">
-                <img src="${src}" alt="${data.title} ${index + 1}" decoding="async">
+    function renderGalleryGrid(items) {
+        if (!galleryGrid) return;
+        filteredGalleryItems = activeGalleryFilter === "All"
+            ? items.slice()
+            : items.filter((it) => it.category === activeGalleryFilter);
+
+        viewerTotal.textContent = String(filteredGalleryItems.length);
+
+        galleryGrid.innerHTML = filteredGalleryItems.map((it, index) => `
+            <div class="gallery-item gallery-item--${it.type}" data-index="${index}" role="button" tabindex="0">
+                <img src="${it.src}" alt="${it.category} ${index + 1}" decoding="async">
                 <div class="gallery-item-overlay">
                     <svg class="ico"><use href="#i-zoom"/></svg> View Full
                 </div>
@@ -620,29 +579,41 @@
                 }
             });
         });
+    }
 
+    function openGallery(key) {
+        currentGalleryKey = key;
+        const data = galleriesData[key];
+        if (!data || !galleryGrid) return;
+
+        activeGalleryFilter = "All";
+        galleryDynamicTitle.textContent = data.title;
+        galleryDynamicDesc.textContent = data.desc;
+
+        renderGalleryFilterPills(data.items);
+        renderGalleryGrid(data.items);
         openModal(thumbnailGalleryModal);
     }
 
     /** Initialize auto-rotating crossfade preview and background image preloading for a gallery card. */
-    function initAutoPreviewCard({ cardId, slideAId, slideBId, dotsId, badgeId, unitLabel, images, intervalMs }) {
+    function initAutoPreviewCard({ cardId, slideAId, slideBId, dotsId, badgeId, unitLabel, previewImages, preloadImages, intervalMs }) {
         const card = document.getElementById(cardId);
         const slideA = document.getElementById(slideAId);
         const slideB = document.getElementById(slideBId);
         const dots = document.getElementById(dotsId);
         const badge = document.getElementById(badgeId);
 
-        if (!card || !slideA || !slideB || !images || images.length === 0) return;
+        if (!card || !slideA || !slideB || !previewImages || previewImages.length === 0) return;
 
         if (badge) {
-            badge.textContent = `${images.length} ${unitLabel}`;
+            badge.textContent = `${(preloadImages || previewImages).length} ${unitLabel}`;
         }
         if (dots) {
-            dots.innerHTML = images.map((_, i) => `<span class="yt-preview-dot${i === 0 ? " active" : ""}"></span>`).join("");
+            dots.innerHTML = previewImages.map((_, i) => `<span class="yt-preview-dot${i === 0 ? " active" : ""}"></span>`).join("");
         }
 
         const preloadSet = () => {
-            images.forEach((src) => {
+            (preloadImages || previewImages).forEach((src) => {
                 const img = new Image();
                 img.decoding = "async";
                 img.src = src;
@@ -654,7 +625,7 @@
             window.addEventListener("load", preloadSet, { once: true });
         }
 
-        if (prefersReducedMotion || images.length <= 1) return;
+        if (prefersReducedMotion || previewImages.length <= 1) return;
 
         let activeIdx = 0;
         let showingA = true;
@@ -663,7 +634,7 @@
 
         const advanceSlide = () => {
             if (paused || !visible || document.body.classList.contains("modal-open")) return;
-            activeIdx = (activeIdx + 1) % images.length;
+            activeIdx = (activeIdx + 1) % previewImages.length;
             const incoming = showingA ? slideB : slideA;
             const outgoing = showingA ? slideA : slideB;
 
@@ -678,9 +649,9 @@
                 }
             };
 
-            if (incoming.getAttribute("src") !== images[activeIdx]) {
+            if (incoming.getAttribute("src") !== previewImages[activeIdx]) {
                 incoming.onload = commitSwap;
-                incoming.src = images[activeIdx];
+                incoming.src = previewImages[activeIdx];
                 if (incoming.complete && incoming.naturalWidth > 0) {
                     incoming.onload = null;
                     commitSwap();
@@ -704,25 +675,15 @@
     }
 
     initAutoPreviewCard({
-        cardId: "yt-thumbnails-card",
-        slideAId: "ytSlideA",
-        slideBId: "ytSlideB",
-        dotsId: "ytPreviewDots",
-        badgeId: "ytThumbCountBadge",
-        unitLabel: "Thumbnails",
-        images: galleriesData["yt-thumbnails-card"].images,
-        intervalMs: 2500
-    });
-
-    initAutoPreviewCard({
         cardId: "sm-design-card",
         slideAId: "smSlideA",
         slideBId: "smSlideB",
         dotsId: "smPreviewDots",
         badgeId: "smPosterCountBadge",
-        unitLabel: "Posters",
-        images: galleriesData["sm-design-card"].images,
-        intervalMs: 2700
+        unitLabel: "Designs",
+        previewImages: graphicItems.filter((it) => it.type === "poster").map((it) => it.src),
+        preloadImages: graphicItems.map((it) => it.src),
+        intervalMs: 2500
     });
 
     if (galleryGrid) {
@@ -746,17 +707,13 @@
     }
 
     const nextImage = () => {
-        if (!currentGalleryKey) return;
-        const len = galleriesData[currentGalleryKey].images.length;
-        currentGalleryIndex = (currentGalleryIndex + 1) % len;
-        openViewer(currentGalleryIndex);
+        if (filteredGalleryItems.length === 0) return;
+        openViewer(currentGalleryIndex + 1);
     };
 
     const prevImage = () => {
-        if (!currentGalleryKey) return;
-        const len = galleriesData[currentGalleryKey].images.length;
-        currentGalleryIndex = (currentGalleryIndex - 1 + len) % len;
-        openViewer(currentGalleryIndex);
+        if (filteredGalleryItems.length === 0) return;
+        openViewer(currentGalleryIndex - 1);
     };
 
     if (viewerNextBtn) viewerNextBtn.addEventListener("click", (e) => { e.stopPropagation(); nextImage(); });
