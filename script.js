@@ -828,6 +828,10 @@
     const closeVideoGalleryModal = document.getElementById("closeVideoGalleryModal");
     const videoFilterPills = document.getElementById("videoFilterPills");
     const videoGalleryGrid = document.getElementById("videoGalleryGrid");
+    const straightReelViewport = document.getElementById("straightReelViewport");
+    const straightReelTrack = document.getElementById("straightReelTrack");
+    const homeVideoTotalCount = document.getElementById("homeVideoTotalCount");
+    const openVideoVaultBtn = document.getElementById("openVideoVaultBtn");
 
     const videoStandaloneModal = document.getElementById("videoStandaloneModal");
     const closeVideoModal = document.getElementById("closeVideoModal");
@@ -933,6 +937,111 @@
     if (videoCountBadge) {
         videoCountBadge.textContent = rawVideos.length === 1 ? "1 Video" : `${rawVideos.length} Videos`;
     }
+    if (homeVideoTotalCount) {
+        homeVideoTotalCount.textContent = String(rawVideos.length);
+    }
+
+    // Curated Flagship 10 Edits: #8, #11, #9, #16, #20, #25, #31, #22, #26, #28
+    const curatedSpecs = [
+        { needle: "full-total-bairan-song", title: "Bairan — Music Recreation", subtitle: "2:16 • Visual Storytelling" },
+        { needle: "rat-race_-final", title: "Rat Race — Documentary", subtitle: "1:18 • Sound & Pacing" },
+        { needle: "dagabaaz-re-final", title: "Dagabaaz Re — Motion Edit", subtitle: "0:44 • Rhythm & Cut" },
+        { needle: "hitler-ace-with-vivek", title: "Hitler — Documentary Edit", subtitle: "1:10 • BGM & SFX Design" },
+        { needle: "speed-ramp-vivek", title: "Dynamic Speed Ramp", subtitle: "0:11 • Velocity Control" },
+        { needle: "dhurandhar-recreate", title: "Dhurandhar — Recreation", subtitle: "0:03 • Visual Recreate" },
+        { needle: "hireflex-sound", title: "HireFlex — Motion Graphics", subtitle: "0:17 • Talking Head Reel" },
+        { needle: "anirudh-song-cigratte", title: "Cinematic Trailer Edit", subtitle: "0:49 • Dramatic Grade" },
+        { needle: "clientttt-charles", title: "Charles — Client Commercial", subtitle: "1:00 • Brand Cut" },
+        { needle: "stve-jobss", title: "Steve Jobs — Apple 3D Documentary", subtitle: "0:28 • 3D Motion & SFX" }
+    ];
+
+    function buildCuratedShowcaseList() {
+        const picked = [];
+        const usedIndices = new Set();
+        curatedSpecs.forEach((spec) => {
+            const matchIdx = rawVideos.findIndex((v) => String(v.videoUrl || "").toLowerCase().includes(spec.needle.toLowerCase()));
+            if (matchIdx !== -1) {
+                usedIndices.add(matchIdx);
+                picked.push({
+                    rawIndex: matchIdx,
+                    item: rawVideos[matchIdx],
+                    displayTitle: spec.title,
+                    displayMeta: spec.subtitle
+                });
+            }
+        });
+        // Fallback if less than 8 configured
+        if (picked.length === 0) {
+            rawVideos.slice(0, 10).forEach((item, idx) => {
+                picked.push({
+                    rawIndex: idx,
+                    item,
+                    displayTitle: item.title,
+                    displayMeta: [item.duration, item.category].filter(Boolean).join(" • ")
+                });
+            });
+        }
+        return picked;
+    }
+
+    function createStraightCardHtml(entry, idx, isClone) {
+        const thumb = resolveVideoThumb(entry.item);
+        const numLabel = String(idx + 1).padStart(2, "0");
+        const durText = entry.item.duration || "";
+        return `
+            <article class="straight-reel-card" data-cf-idx="${idx}" role="button" tabindex="${isClone ? "-1" : "0"}" aria-label="Play ${escapeHtml(entry.displayTitle)}">
+                <div class="straight-thumb-frame">
+                    <img src="${escapeHtml(thumb)}" alt="${escapeHtml(entry.displayTitle)}" loading="${!isClone && idx < 4 ? "eager" : "lazy"}" decoding="async" onerror="this.onerror=null;this.src='assets/video-poster.jpg';">
+                    <span class="straight-play-glass" aria-hidden="true"><svg class="ico"><use href="#i-play"/></svg></span>
+                </div>
+                <div class="straight-card-meta">
+                    <div class="straight-card-left">
+                        <span class="straight-card-num">${numLabel}</span>
+                        <h4 class="straight-card-title">${escapeHtml(entry.displayTitle)}</h4>
+                    </div>
+                    ${durText ? `<span class="straight-card-dur">${escapeHtml(durText)}</span>` : ""}
+                </div>
+            </article>
+        `;
+    }
+
+    function initHomeStraightCarousel() {
+        if (!straightReelTrack || !straightReelViewport) return;
+        const showcaseList = buildCuratedShowcaseList();
+        const total = showcaseList.length;
+        if (total === 0) return;
+
+        const primaryHtml = showcaseList.map((entry, idx) => createStraightCardHtml(entry, idx, false)).join("");
+        const cloneHtml = showcaseList.map((entry, idx) => createStraightCardHtml(entry, idx, true)).join("");
+
+        straightReelTrack.innerHTML =
+            `<div class="straight-reel-group">${primaryHtml}</div>` +
+            `<div class="straight-reel-group" aria-hidden="true">${cloneHtml}</div>`;
+
+        const handleCardTrigger = (card) => {
+            const idx = parseInt(card.getAttribute("data-cf-idx"), 10);
+            if (Number.isNaN(idx) || !showcaseList[idx]) return;
+            activeVideoCategory = "All";
+            filteredVideos = showcaseList.map((e) => e.item);
+            playVideoAtIndex(idx);
+        };
+
+        straightReelViewport.addEventListener("click", (e) => {
+            const card = e.target.closest(".straight-reel-card");
+            if (card) handleCardTrigger(card);
+        });
+
+        straightReelViewport.addEventListener("keydown", (e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            const card = e.target.closest(".straight-reel-card");
+            if (card) {
+                e.preventDefault();
+                handleCardTrigger(card);
+            }
+        });
+    }
+
+    initHomeStraightCarousel();
 
     function renderVideoFilterPills() {
         if (!videoFilterPills) return;
@@ -1082,6 +1191,9 @@
         videoEditingCard.addEventListener("keydown", (e) => {
             if (e.key === "Enter" || e.key === " ") openVideoShowcase(e);
         });
+        if (openVideoVaultBtn) {
+            openVideoVaultBtn.addEventListener("click", openVideoShowcase);
+        }
     }
 
     if (closeVideoGalleryModal) {
