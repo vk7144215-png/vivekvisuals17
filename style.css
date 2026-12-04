@@ -2185,7 +2185,9 @@ a {
 .lightbox-img {
     max-width: 90vw;
     max-height: 85dvh;
-    border-radius: 12px;
+    border-radius: 10px;
+    box-shadow: 0 28px 80px rgba(0, 0, 0, 0.85);
+    border: 2px solid rgba(212, 168, 83, 0.45);
 }
 
 /* Hero Showcase Modal */
@@ -2825,5 +2827,239 @@ a {
         transform: none;
         width: 44px;
         height: 44px;
+    }
+}
+
+/* ========================================= */
+/* ARENA ANIMATION CERTIFICATION FRAME       */
+/* ========================================= */
+.cert-section {
+    padding: 0 var(--gutter);
+    max-width: var(--container-max);
+    margin: 0 auto;
+}
+
+.cert-grid {
+    display: grid;
+    grid-template-columns: minmax(280px, 430px) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 68px);
+    align-items: center;
+}
+
+.cert-frame-outer {
+    position: relative;
+    cursor: pointer;
+    width: 100%;
+    max-width: 430px;
+    margin: 0 auto;
+    transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.cert-frame-outer:hover {
+    transform: translateY(-6px);
+}
+
+.cert-frame-glow {
+    position: absolute;
+    inset: -14px;
+    background: radial-gradient(circle at center, rgba(255, 106, 0, 0.16) 0%, rgba(212, 168, 83, 0.08) 45%, transparent 72%);
+    filter: blur(22px);
+    z-index: 0;
+    pointer-events: none;
+}
+
+/* Outer metallic bronze/obsidian picture frame */
+.cert-frame-bezel {
+    position: relative;
+    z-index: 1;
+    padding: 14px;
+    border-radius: 18px;
+    background: linear-gradient(145deg, #2a241b 0%, #151419 42%, #241d14 100%);
+    border: 1.5px solid rgba(224, 178, 92, 0.48);
+    box-shadow:
+        0 28px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 224, 160, 0.28),
+        inset 0 -2px 6px rgba(0, 0, 0, 0.8);
+}
+
+/* Recessed gallery mat board */
+.cert-frame-mat {
+    padding: clamp(12px, 2vw, 18px);
+    border-radius: 10px;
+    background: linear-gradient(160deg, #101014 0%, #0a0a0d 100%);
+    box-shadow:
+        inset 0 4px 14px rgba(0, 0, 0, 0.85),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Inner gold hairline & certificate print */
+.cert-frame-inner {
+    position: relative;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid rgba(224, 178, 92, 0.45);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.65);
+    background: #f5f5f5;
+}
+
+.cert-frame-inner img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Subtle diagonal glass reflection */
+.cert-glass-sheen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 28%, transparent 52%);
+    pointer-events: none;
+}
+
+.cert-zoom-pill {
+    position: absolute;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px;
+    border-radius: 50px;
+    background: rgba(12, 12, 16, 0.9);
+    border: 1px solid rgba(224, 178, 92, 0.48);
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+    transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
+}
+
+.cert-frame-outer:hover .cert-zoom-pill {
+    background: var(--brand-color);
+    border-color: var(--brand-color);
+    transform: translateX(-50%) translateY(-2px);
+}
+
+.cert-info-col .section-title .highlight {
+    color: var(--brand-color);
+}
+
+.cert-lead {
+    color: var(--text-secondary);
+    font-size: clamp(0.98rem, 1.55vw, 1.1rem);
+    line-height: 1.68;
+    margin-bottom: 24px;
+}
+
+.cert-lead strong {
+    color: #fff;
+    font-weight: 600;
+}
+
+.cert-meta-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.cert-meta-card {
+    background: var(--glass-bg-solid);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.cert-meta-label {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 1.4px;
+    color: #9e9eae;
+    font-weight: 600;
+}
+
+.cert-meta-val {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #fff;
+    line-height: 1.35;
+}
+
+.cert-grade {
+    color: #f6c96b;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.cert-grade .ico {
+    color: #f6c96b;
+    width: 1rem;
+    height: 1rem;
+}
+
+.cert-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 26px;
+}
+
+.cert-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 14px;
+    border-radius: 50px;
+    background: rgba(255, 106, 0, 0.1);
+    border: 1px solid rgba(255, 106, 0, 0.25);
+    color: #f3e8df;
+    font-size: 0.84rem;
+    font-weight: 500;
+}
+
+.cert-tag .ico {
+    color: var(--brand-color);
+    width: 0.95rem;
+    height: 0.95rem;
+}
+
+.cert-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+}
+
+@media (max-width: 960px) {
+    .cert-grid {
+        grid-template-columns: 1fr;
+    }
+    .cert-info-col {
+        text-align: center;
+    }
+    .cert-meta-grid {
+        text-align: left;
+    }
+    .cert-tags,
+    .cert-actions {
+        justify-content: center;
+    }
+}
+
+@media (max-width: 560px) {
+    .cert-meta-grid {
+        grid-template-columns: 1fr;
+    }
+    .cert-actions {
+        flex-direction: column;
+    }
+    .cert-actions > * {
+        width: 100%;
     }
 }

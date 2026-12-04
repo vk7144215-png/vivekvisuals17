@@ -1037,6 +1037,38 @@
     }
 
     // ==========================================
+    // 9B. ARENA CERTIFICATION LIGHTBOX
+    // ==========================================
+    const imageLightboxModal = document.getElementById("imageLightboxModal");
+    const closeLightboxModal = document.getElementById("closeLightboxModal");
+    const lightboxImage = document.getElementById("lightboxImage");
+    const certFrameCard = document.getElementById("certFrameCard");
+    const inspectCertBtn = document.getElementById("inspectCertBtn");
+
+    function openCertLightbox(e) {
+        if (e) e.preventDefault();
+        if (!imageLightboxModal || !lightboxImage) return;
+        lightboxImage.src = "assets/arena-certificate.jpg";
+        lightboxImage.alt = "Arena Animation Certificate of Accomplishment - Vivek Kumar";
+        openModal(imageLightboxModal);
+    }
+
+    if (certFrameCard) {
+        certFrameCard.addEventListener("click", openCertLightbox);
+        certFrameCard.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") openCertLightbox(e);
+        });
+    }
+
+    if (inspectCertBtn) {
+        inspectCertBtn.addEventListener("click", openCertLightbox);
+    }
+
+    if (closeLightboxModal) {
+        closeLightboxModal.addEventListener("click", () => closeModal(imageLightboxModal));
+    }
+
+    // ==========================================
     // 10. TESTIMONIAL CAROUSEL & REVIEW MODAL
     // ==========================================
     const testimonialsTrack = document.getElementById("testimonialsTrack");
