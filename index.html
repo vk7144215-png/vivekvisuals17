@@ -17,7 +17,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap"></noscript>
 
-    <link rel="stylesheet" href="style.css?v=9">
+    <link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
     <!-- Zero-latency Inline SVG Icon Sprite -->
@@ -79,6 +79,7 @@
 
                 <div class="nav-links" id="desktopNavLinks">
                     <a href="#home">Home</a>
+                    <a href="#showreel">Showreel</a>
                     <a href="#work">Work</a>
                     <a href="#services">Services</a>
                     <a href="#about">About</a>
@@ -98,6 +99,7 @@
             <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
                 <div class="mobile-drawer-inner">
                     <a href="#home" class="mobile-nav-link">Home</a>
+                    <a href="#showreel" class="mobile-nav-link">Showreel</a>
                     <a href="#work" class="mobile-nav-link">Work</a>
                     <a href="#services" class="mobile-nav-link">Services</a>
                     <a href="#about" class="mobile-nav-link">About</a>
@@ -132,7 +134,8 @@
                 </p>
 
                 <div class="hero-cta-wrapper">
-                    <a href="#" class="btn-primary know-more-btn">Know More About Me <svg class="ico"><use href="#i-arrow-right"/></svg></a>
+                    <a href="#showreel" class="btn-primary watch-showreel-jump" id="heroWatchShowreelBtn">Watch Showreel <svg class="ico"><use href="#i-play"/></svg></a>
+                    <a href="#" class="btn-outline know-more-btn">Know More About Me <svg class="ico"><use href="#i-arrow-right"/></svg></a>
                     <a href="#" class="btn-outline book-call-btn">Book A Call <svg class="ico"><use href="#i-phone"/></svg></a>
                 </div>
 
@@ -185,6 +188,84 @@
 
                 <div class="hero-card-overlay">
                     <svg class="ico"><use href="#i-expand"/></svg>
+                </div>
+            </div>
+        </section>
+
+        <div class="scroll-spacer"></div>
+
+        <!-- Showreel Section -->
+        <section class="showreel-section" id="showreel">
+            <div class="showreel-grid">
+                <div class="showreel-player-col reveal-item">
+                    <div class="showreel-frame" id="showreelPlayerCard">
+                        <div class="showreel-frame-glow" aria-hidden="true"></div>
+                        <div class="showreel-bezel">
+                            <span class="showreel-top-badge">0:09 &bull; SERVICES SHOWREEL</span>
+                            <div class="showreel-video-box">
+                                <video
+                                    id="homeShowreelVideo"
+                                    poster="assets/showreel-poster.jpg"
+                                    data-local-src="assets/showreel.mp4"
+                                    data-live-src="https://github.com/vk7144215-png/vivekvisuals17/releases/download/portfolio-videos/showreel.mp4"
+                                    preload="none"
+                                    playsinline
+                                    controlsList="nodownload"
+                                ></video>
+                                <button type="button" class="showreel-play-overlay" id="showreelPlayOverlay" aria-label="Play showreel">
+                                    <span class="showreel-play-btn-ring">
+                                        <svg class="ico ico-xl"><use href="#i-play"/></svg>
+                                    </span>
+                                    <span class="showreel-play-label">Click to Play Showreel</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="showreel-info-col">
+                    <span class="section-label reveal-item">&bull; OFFICIAL SHOWREEL</span>
+                    <h2 class="section-title reveal-item">Selected Work. <span class="highlight">One Creative Vision.</span></h2>
+                    <p class="showreel-lead reveal-item">
+                        Watch this quick 9-second animated reel to see all the core creative services I offer — bringing together crisp video editing, motion graphics, graphic design, and immersive sound design.
+                    </p>
+
+                    <div class="showreel-services-grid reveal-item">
+                        <a href="#work" class="showreel-service-pill">
+                            <span class="sr-num">01</span>
+                            <div>
+                                <strong>Video Editing</strong>
+                                <span>YouTube, Reels, Shorts &amp; Documentaries</span>
+                            </div>
+                        </a>
+                        <a href="#services" class="showreel-service-pill">
+                            <span class="sr-num">02</span>
+                            <div>
+                                <strong>Motion Graphics</strong>
+                                <span>2D Animation, Kinetic Text &amp; Transitions</span>
+                            </div>
+                        </a>
+                        <a href="#work" class="showreel-service-pill">
+                            <span class="sr-num">03</span>
+                            <div>
+                                <strong>Graphic Designing</strong>
+                                <span>High-CTR Thumbnails &amp; Social Posters</span>
+                            </div>
+                        </a>
+                        <a href="#services" class="showreel-service-pill">
+                            <span class="sr-num">04</span>
+                            <div>
+                                <strong>Sound &amp; Color</strong>
+                                <span>SFX Sync, Audio Mixing &amp; Color Grading</span>
+                            </div>
+                        </a>
+                    </div>
+
+                    <div class="showreel-actions reveal-item">
+                        <button type="button" class="btn-primary" id="playShowreelCta">Watch Showreel <svg class="ico"><use href="#i-play"/></svg></button>
+                        <a href="#work" class="btn-outline">Explore Portfolio <svg class="ico"><use href="#i-arrow-right"/></svg></a>
+                        <a href="#" class="btn-outline book-call-btn">Hire Me <svg class="ico"><use href="#i-calendar"/></svg></a>
+                    </div>
                 </div>
             </div>
         </section>
@@ -1136,6 +1217,6 @@
     </div>
 
     <script defer src="videos.js?v=2"></script>
-    <script defer src="script.js?v=9"></script>
+    <script defer src="script.js?v=10"></script>
 </body>
 </html>

@@ -235,6 +235,7 @@
 
     function openModal(modal) {
         if (!modal) return;
+        if (typeof pauseHomeShowreel === "function") pauseHomeShowreel();
         modal.classList.add("active");
         modal.setAttribute("aria-hidden", "false");
         syncBodyScrollLock();
@@ -418,6 +419,84 @@
         } else {
             modalScrollTargets.forEach((el) => el.classList.add("is-visible"));
         }
+    }
+
+    // ==========================================
+    // 6B. HOMEPAGE SERVICES SHOWREEL PLAYER
+    // ==========================================
+    const homeShowreelVideo = document.getElementById("homeShowreelVideo");
+    const showreelPlayOverlay = document.getElementById("showreelPlayOverlay");
+    const playShowreelCta = document.getElementById("playShowreelCta");
+    const heroWatchShowreelBtn = document.getElementById("heroWatchShowreelBtn");
+    const isLocalHostEnv = window.location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+
+    function ensureShowreelSrc() {
+        if (!homeShowreelVideo || homeShowreelVideo.getAttribute("src")) return;
+        const chosen = isLocalHostEnv
+            ? homeShowreelVideo.getAttribute("data-local-src")
+            : homeShowreelVideo.getAttribute("data-live-src");
+        if (chosen) {
+            homeShowreelVideo.setAttribute("src", chosen);
+        }
+    }
+
+    function pauseHomeShowreel() {
+        if (homeShowreelVideo && !homeShowreelVideo.paused) {
+            homeShowreelVideo.pause();
+        }
+    }
+
+    function toggleHomeShowreel(forcePlay = false) {
+        if (!homeShowreelVideo) return;
+        ensureShowreelSrc();
+        homeShowreelVideo.controls = true;
+
+        if (forcePlay || homeShowreelVideo.paused) {
+            const p = homeShowreelVideo.play();
+            if (p && typeof p.catch === "function") p.catch(() => {});
+        } else {
+            homeShowreelVideo.pause();
+        }
+    }
+
+    if (homeShowreelVideo) {
+        homeShowreelVideo.addEventListener("play", () => {
+            if (showreelPlayOverlay) showreelPlayOverlay.classList.add("is-hidden");
+            if (playShowreelCta) playShowreelCta.innerHTML = 'Pause Showreel <svg class="ico"><use href="#i-play"/></svg>';
+        });
+        homeShowreelVideo.addEventListener("pause", () => {
+            if (showreelPlayOverlay && homeShowreelVideo.currentTime === 0) {
+                showreelPlayOverlay.classList.remove("is-hidden");
+            }
+            if (playShowreelCta) playShowreelCta.innerHTML = 'Watch Showreel <svg class="ico"><use href="#i-play"/></svg>';
+        });
+        homeShowreelVideo.addEventListener("ended", () => {
+            if (showreelPlayOverlay) showreelPlayOverlay.classList.remove("is-hidden");
+            if (playShowreelCta) playShowreelCta.innerHTML = 'Replay Showreel <svg class="ico"><use href="#i-play"/></svg>';
+        });
+    }
+
+    if (showreelPlayOverlay) {
+        showreelPlayOverlay.addEventListener("click", () => toggleHomeShowreel(true));
+    }
+
+    if (playShowreelCta) {
+        playShowreelCta.addEventListener("click", () => toggleHomeShowreel(false));
+    }
+
+    if (heroWatchShowreelBtn) {
+        heroWatchShowreelBtn.addEventListener("click", (e) => {
+            const section = document.getElementById("showreel");
+            if (!section) return;
+            e.preventDefault();
+            const headerOffset = siteHeader ? siteHeader.offsetHeight + 12 : 76;
+            const offsetTop = section.getBoundingClientRect().top + window.scrollY - headerOffset;
+            window.scrollTo({
+                top: Math.max(0, offsetTop),
+                behavior: prefersReducedMotion ? "auto" : "smooth"
+            });
+            setTimeout(() => toggleHomeShowreel(true), 350);
+        });
     }
 
     // ==========================================
