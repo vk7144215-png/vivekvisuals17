@@ -519,6 +519,8 @@
         { src: "assets/posters/sm-5.jpg", category: "Posters", type: "poster" },
         { src: "assets/posters/sm-6.jpg", category: "Posters", type: "poster" },
         { src: "assets/posters/sm-7.jpg", category: "Posters", type: "poster" },
+        { src: "assets/thumbnails/yt-7.jpg", category: "YouTube Thumbnails", type: "thumb" },
+        { src: "assets/thumbnails/yt-8.jpg", category: "YouTube Thumbnails", type: "thumb" },
         { src: "assets/thumbnails/yt-6.jpg", category: "YouTube Thumbnails", type: "thumb" },
         { src: "assets/thumbnails/yt-1.jpg", category: "YouTube Thumbnails", type: "thumb" },
         { src: "assets/thumbnails/yt-2.jpg", category: "YouTube Thumbnails", type: "thumb" },
