@@ -1,0 +1,25 @@
+{
+  "appId": "com.vivekvisuals.portfolio",
+  "appName": "VIVEKVISUALS",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#050507",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0,
+      "launchAutoHide": true,
+      "backgroundColor": "#050507",
+      "showSpinner": false
+    },
+    "StatusBar": {
+      "style": "DARK",
+      "backgroundColor": "#050507",
+      "overlaysWebView": false
+    }
+  }
+}

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#050507">
+  <title>VIVEKVISUALS — Offline</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #1f1106 0%, #050507 62%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 390px;
+      background: rgba(18, 18, 24, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px;
+      padding: 30px 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .badge {
+      width: 92px;
+      height: 92px;
+      border-radius: 22px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 106, 0, 0.5);
+      margin-bottom: 18px;
+    }
+    h1 { font-size: 1.35rem; margin-bottom: 8px; }
+    p { font-size: 0.92rem; color: #b5b5c2; line-height: 1.55; margin-bottom: 22px; }
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #ff8e3c 0%, #ff6a00 100%);
+      color: #fff;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(255, 106, 0, 0.35);
+      margin-bottom: 14px;
+    }
+    .contact {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      font-size: 0.84rem;
+      color: #ff9442;
+    }
+    .contact a { color: #ff9442; text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <img class="badge" src="icon-512.png" alt="VIVEKVISUALS">
+    <h1>No Internet Connection</h1>
+    <p>Connect to Wi-Fi or mobile data to load the latest VIVEKVISUALS portfolio, showreel, and project cuts.</p>
+    <button type="button" class="btn" onclick="window.location.href='https://vivekvisuals.netlify.app'">Retry Connection</button>
+    <div class="contact">
+      <a href="tel:9334727613">Call Vivek</a>
+      <span>&bull;</span>
+      <a href="mailto:vivekvisuals9334@gmail.com">Email Studio</a>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "name": "vivekvisuals-portfolio-app",
+  "version": "1.0.3",
+  "description": "VIVEKVISUALS Creative Design, Video Editing & Motion Graphics Portfolio Android App",
+  "private": true,
+  "scripts": {
+    "build:web": "powershell -NoProfile -ExecutionPolicy Bypass -File build-web.ps1",
+    "cap:sync": "npm run build:web && npx cap sync android",
+    "android:aab": "npm run cap:sync && cd android && gradlew.bat bundleRelease",
+    "android:apk": "npm run cap:sync && cd android && gradlew.bat assembleRelease"
+  },
+  "dependencies": {
+    "@capacitor/app": "^7.0.0",
+    "@capacitor/core": "^7.0.0",
+    "@capacitor/splash-screen": "^7.0.0",
+    "@capacitor/status-bar": "^7.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^7.0.0",
+    "@capacitor/cli": "^7.0.0"
+  }
+}

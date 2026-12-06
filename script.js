@@ -3,6 +3,15 @@
 (() => {
     "use strict";
 
+    const isNativeApp = Boolean(
+        window.Capacitor &&
+        typeof window.Capacitor.isNativePlatform === "function" &&
+        window.Capacitor.isNativePlatform()
+    );
+    if (isNativeApp && document.body) {
+        document.body.classList.add("is-native-app");
+    }
+
     // ==========================================
     // 1. ZERO-LAG SCROLL BACKGROUND CANVAS
     // ==========================================
@@ -432,7 +441,7 @@
 
     function ensureShowreelSrc() {
         if (!homeShowreelVideo || homeShowreelVideo.getAttribute("src")) return;
-        const chosen = isLocalHostEnv
+        const chosen = (isLocalHostEnv && !isNativeApp)
             ? homeShowreelVideo.getAttribute("data-local-src")
             : homeShowreelVideo.getAttribute("data-live-src");
         if (chosen) {
@@ -510,6 +519,7 @@
         { src: "assets/posters/sm-5.jpg", category: "Posters", type: "poster" },
         { src: "assets/posters/sm-6.jpg", category: "Posters", type: "poster" },
         { src: "assets/posters/sm-7.jpg", category: "Posters", type: "poster" },
+        { src: "assets/thumbnails/yt-6.jpg", category: "YouTube Thumbnails", type: "thumb" },
         { src: "assets/thumbnails/yt-1.jpg", category: "YouTube Thumbnails", type: "thumb" },
         { src: "assets/thumbnails/yt-2.jpg", category: "YouTube Thumbnails", type: "thumb" },
         { src: "assets/thumbnails/yt-3.jpg", category: "YouTube Thumbnails", type: "thumb" },
@@ -846,10 +856,15 @@
     const videoMetaDesc = document.getElementById("videoMetaDesc");
 
     const isLocalEnv = window.location.protocol === "file:" || /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname);
+    const useRemoteVideo = !isLocalEnv || isNativeApp;
 
     function getEffectiveVideoUrl(item) {
-        if (!isLocalEnv && item.liveUrl) return item.liveUrl;
-        return item.videoUrl || item.liveUrl || "";
+        if (useRemoteVideo && item.liveUrl) return item.liveUrl;
+        const rawUrl = String(item.videoUrl || item.liveUrl || "");
+        if (isNativeApp && rawUrl && !/^https?:\/\//i.test(rawUrl) && !/^assets\/videos\//i.test(rawUrl)) {
+            return `https://vivekvisuals.netlify.app/${rawUrl.replace(/^\/+/, "")}`;
+        }
+        return rawUrl;
     }
 
     const allConfiguredVideos = Array.isArray(window.VIVEK_VIDEOS) && window.VIVEK_VIDEOS.length > 0
@@ -863,8 +878,8 @@
             description: "Rhythm-synced song visualization and motion graphics."
         }];
 
-    // On live web (Netlify), skip items that only point to unpushed local assets/videos/*.mp4 without a liveUrl
-    const rawVideos = isLocalEnv
+    // On live web or Android app bundle, skip unbundled assets/videos/*.mp4 items without a liveUrl
+    const rawVideos = !useRemoteVideo
         ? allConfiguredVideos
         : allConfiguredVideos.filter((v) => Boolean(v.liveUrl) || !/^assets\/videos\//i.test(String(v.videoUrl || "")));
 
@@ -1463,5 +1478,54 @@
         }, { rootMargin: "-20% 0px -68% 0px", threshold: 0 });
 
         sections.forEach((section) => sectionObserver.observe(section));
+    }
+
+    // ==========================================
+    // 13. ANDROID CAPACITOR NATIVE BRIDGE
+    // ==========================================
+    if (isNativeApp && window.Capacitor && window.Capacitor.Plugins) {
+        const capPlugins = window.Capacitor.Plugins;
+
+        if (capPlugins.StatusBar) {
+            try {
+                capPlugins.StatusBar.setStyle({ style: "DARK" }).catch(() => {});
+                capPlugins.StatusBar.setBackgroundColor({ color: "#050507" }).catch(() => {});
+                capPlugins.StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
+            } catch (_) {}
+        }
+
+        if (capPlugins.SplashScreen) {
+            try {
+                capPlugins.SplashScreen.hide().catch(() => {});
+            } catch (_) {}
+        }
+
+        if (capPlugins.App && typeof capPlugins.App.addListener === "function") {
+            capPlugins.App.addListener("backButton", () => {
+                if (videoStandaloneModal && videoStandaloneModal.classList.contains("active")) {
+                    closeStandaloneVideo();
+                    return;
+                }
+                if (galleryViewerModal && galleryViewerModal.classList.contains("active")) {
+                    closeViewer();
+                    return;
+                }
+                const activeModal = document.querySelector(".fullscreen-modal.active, .modal-overlay.active");
+                if (activeModal) {
+                    closeModal(activeModal);
+                    return;
+                }
+                const mobileDrawer = document.querySelector(".mobile-drawer.active");
+                if (mobileDrawer) {
+                    closeMobileMenu();
+                    return;
+                }
+                if (window.scrollY > 140) {
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    return;
+                }
+                capPlugins.App.exitApp();
+            });
+        }
     }
 })();

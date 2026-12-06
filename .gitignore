@@ -5,3 +5,13 @@ assets/videos/*.mov
 assets/videos/*.webm
 assets/videos/*.mkv
 assets/showreel.mp4
+
+# Android / Capacitor build outputs and Play Store signing secrets
+node_modules/
+www/
+android/
+keystore/
+playstore-assets/
+*.jks
+*.keystore
+keystore.properties

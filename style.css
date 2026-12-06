@@ -3617,3 +3617,24 @@ a {
         -webkit-backdrop-filter: blur(12px) saturate(155%);
     }
 }
+
+/* Native Android App Polish (preserves exact web UI while feeling crisp on touchscreens) */
+body.is-native-app {
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: contain;
+}
+
+body.is-native-app .navbar,
+body.is-native-app button,
+body.is-native-app .btn-primary,
+body.is-native-app .btn-outline,
+body.is-native-app .btn-dark,
+body.is-native-app .service-card,
+body.is-native-app .straight-reel-card {
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+body.is-native-app .navbar {
+    top: max(12px, env(safe-area-inset-top));
+}
