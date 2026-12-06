@@ -557,6 +557,24 @@
     const viewerPrevBtn = document.getElementById("viewerPrevBtn");
     const viewerNextBtn = document.getElementById("viewerNextBtn");
 
+    const LIVE_SITE_ORIGIN = "https://vivekvisuals.netlify.app/";
+
+    function attachLiveImgFallback(imgEl, finalFallback) {
+        if (!imgEl) return;
+        imgEl.addEventListener("error", () => {
+            const rawSrc = imgEl.getAttribute("src") || "";
+            if (isNativeApp && !imgEl.dataset.retriedLive && rawSrc && !/^https?:\/\//i.test(rawSrc)) {
+                imgEl.dataset.retriedLive = "1";
+                imgEl.src = LIVE_SITE_ORIGIN + rawSrc.replace(/^\/+/, "");
+                return;
+            }
+            if (finalFallback && !imgEl.dataset.usedFallback) {
+                imgEl.dataset.usedFallback = "1";
+                imgEl.src = finalFallback;
+            }
+        });
+    }
+
     function closeViewer() {
         closeModal(galleryViewerModal);
         if (panzoomInstance) {
@@ -610,7 +628,16 @@
         };
 
         viewerImage.onload = reveal;
-        viewerImage.onerror = reveal;
+        viewerImage.onerror = () => {
+            const rawSrc = viewerImage.getAttribute("src") || "";
+            if (isNativeApp && !viewerImage.dataset.retriedLive && rawSrc && !/^https?:\/\//i.test(rawSrc)) {
+                viewerImage.dataset.retriedLive = "1";
+                viewerImage.src = LIVE_SITE_ORIGIN + rawSrc.replace(/^\/+/, "");
+                return;
+            }
+            reveal();
+        };
+        delete viewerImage.dataset.retriedLive;
         viewerImage.src = filteredGalleryItems[currentGalleryIndex].src;
         if (viewerImage.complete && viewerImage.naturalWidth > 0) {
             reveal();
@@ -657,16 +684,7 @@
 
         galleryGrid.querySelectorAll(".gallery-item").forEach((item) => {
             const imgEl = item.querySelector("img");
-            if (imgEl && isNativeApp) {
-                imgEl.addEventListener("error", function onErr() {
-                    if (imgEl.dataset.retriedLive === "1") return;
-                    imgEl.dataset.retriedLive = "1";
-                    const rawSrc = imgEl.getAttribute("src") || "";
-                    if (rawSrc && !/^https?:\/\//i.test(rawSrc)) {
-                        imgEl.src = `https://vivekvisuals.netlify.app/${rawSrc.replace(/^\/+/, "")}`;
-                    }
-                });
-            }
+            attachLiveImgFallback(imgEl, null);
             const openItem = () => {
                 currentGalleryIndex = parseInt(item.getAttribute("data-index"), 10) || 0;
                 openViewer(currentGalleryIndex);
@@ -1017,7 +1035,7 @@
         return `
             <article class="straight-reel-card" data-cf-idx="${idx}" role="button" tabindex="${isClone ? "-1" : "0"}" aria-label="Play ${escapeHtml(entry.displayTitle)}">
                 <div class="straight-thumb-frame">
-                    <img src="${escapeHtml(thumb)}" alt="${escapeHtml(entry.displayTitle)}" loading="${!isClone && idx < 4 ? "eager" : "lazy"}" decoding="async" onerror="this.onerror=null;this.src='assets/video-poster.jpg';">
+                    <img src="${escapeHtml(thumb)}" alt="${escapeHtml(entry.displayTitle)}" loading="${!isClone && idx < 4 ? "eager" : "lazy"}" decoding="async">
                     <span class="straight-play-glass" aria-hidden="true"><svg class="ico"><use href="#i-play"/></svg></span>
                 </div>
                 <div class="straight-card-meta">
@@ -1043,6 +1061,8 @@
         straightReelTrack.innerHTML =
             `<div class="straight-reel-group">${primaryHtml}</div>` +
             `<div class="straight-reel-group" aria-hidden="true">${cloneHtml}</div>`;
+
+        straightReelTrack.querySelectorAll("img").forEach((imgEl) => attachLiveImgFallback(imgEl, "assets/video-poster.jpg"));
 
         const handleCardTrigger = (card) => {
             const idx = parseInt(card.getAttribute("data-cf-idx"), 10);
@@ -1102,7 +1122,7 @@
             return `
                 <article class="video-card-item cinematic-reveal" style="animation-delay: ${(idx % 3) * 0.06}s" data-vindex="${idx}" role="button" tabindex="0">
                     <div class="video-thumb-wrap">
-                        <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='assets/video-poster.jpg';">
+                        <img src="${escapeHtml(thumb)}" alt="${escapeHtml(item.title)}" loading="lazy" decoding="async">
                         <div class="video-play-overlay"><svg class="ico ico-xl"><use href="#i-play"/></svg></div>
                         ${durHtml}
                     </div>
@@ -1116,6 +1136,7 @@
         }).join("");
 
         videoGalleryGrid.querySelectorAll(".video-card-item").forEach((card) => {
+            attachLiveImgFallback(card.querySelector("img"), "assets/video-poster.jpg");
             const openIdx = () => {
                 const idx = parseInt(card.getAttribute("data-vindex"), 10) || 0;
                 playVideoAtIndex(idx);
