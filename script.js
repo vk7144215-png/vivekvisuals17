@@ -558,14 +558,21 @@
     const viewerNextBtn = document.getElementById("viewerNextBtn");
 
     const LIVE_SITE_ORIGIN = "https://vivekvisuals.netlify.app/";
+    const canFallbackToLive = isNativeApp || isLocalHostEnv;
+
+    function resolveLiveFallbackUrl(rawSrc) {
+        if (!rawSrc || /^https?:\/\//i.test(rawSrc)) return "";
+        return LIVE_SITE_ORIGIN + rawSrc.replace(/^\/+/, "");
+    }
 
     function attachLiveImgFallback(imgEl, finalFallback) {
         if (!imgEl) return;
         imgEl.addEventListener("error", () => {
             const rawSrc = imgEl.getAttribute("src") || "";
-            if (isNativeApp && !imgEl.dataset.retriedLive && rawSrc && !/^https?:\/\//i.test(rawSrc)) {
+            const liveUrl = canFallbackToLive ? resolveLiveFallbackUrl(rawSrc) : "";
+            if (!imgEl.dataset.retriedLive && liveUrl) {
                 imgEl.dataset.retriedLive = "1";
-                imgEl.src = LIVE_SITE_ORIGIN + rawSrc.replace(/^\/+/, "");
+                imgEl.src = liveUrl;
                 return;
             }
             if (finalFallback && !imgEl.dataset.usedFallback) {
@@ -583,6 +590,7 @@
         }
         if (viewerImage) {
             viewerImage.style.transform = "";
+            viewerImage.removeAttribute("src");
         }
     }
 
@@ -623,6 +631,7 @@
         openModal(galleryViewerModal);
 
         const reveal = () => {
+            viewerImage.onload = null;
             viewerImage.style.opacity = "1";
             initPanzoomOnViewer();
         };
@@ -630,22 +639,40 @@
         viewerImage.onload = reveal;
         viewerImage.onerror = () => {
             const rawSrc = viewerImage.getAttribute("src") || "";
-            if (isNativeApp && !viewerImage.dataset.retriedLive && rawSrc && !/^https?:\/\//i.test(rawSrc)) {
+            const liveUrl = canFallbackToLive ? resolveLiveFallbackUrl(rawSrc) : "";
+            if (!viewerImage.dataset.retriedLive && liveUrl) {
                 viewerImage.dataset.retriedLive = "1";
-                viewerImage.src = LIVE_SITE_ORIGIN + rawSrc.replace(/^\/+/, "");
+                viewerImage.src = liveUrl;
                 return;
             }
             reveal();
         };
         delete viewerImage.dataset.retriedLive;
-        viewerImage.src = filteredGalleryItems[currentGalleryIndex].src;
+
+        const targetItem = filteredGalleryItems[currentGalleryIndex];
+        const matchingGridImg = galleryGrid ? galleryGrid.querySelector(`.gallery-item[data-index="${currentGalleryIndex}"] img`) : null;
+        const alreadyWorkingSrc = matchingGridImg && matchingGridImg.complete && matchingGridImg.naturalWidth > 0
+            ? (matchingGridImg.currentSrc || matchingGridImg.getAttribute("src"))
+            : "";
+        const chosenSrc = alreadyWorkingSrc || targetItem.resolvedSrc || targetItem.src;
+
+        viewerImage.src = chosenSrc;
         if (viewerImage.complete && viewerImage.naturalWidth > 0) {
             reveal();
         }
 
         if (preloadImage) {
             const nextIdx = (currentGalleryIndex + 1) % filteredGalleryItems.length;
-            preloadImage.src = filteredGalleryItems[nextIdx].src;
+            const nextItem = filteredGalleryItems[nextIdx];
+            preloadImage.onerror = () => {
+                const liveNext = canFallbackToLive ? resolveLiveFallbackUrl(nextItem.src) : "";
+                if (!preloadImage.dataset.retriedLive && liveNext) {
+                    preloadImage.dataset.retriedLive = "1";
+                    preloadImage.src = liveNext;
+                }
+            };
+            delete preloadImage.dataset.retriedLive;
+            preloadImage.src = nextItem.resolvedSrc || nextItem.src;
         }
     }
 
