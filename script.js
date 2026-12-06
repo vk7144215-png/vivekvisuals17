@@ -656,6 +656,17 @@
         `).join("");
 
         galleryGrid.querySelectorAll(".gallery-item").forEach((item) => {
+            const imgEl = item.querySelector("img");
+            if (imgEl && isNativeApp) {
+                imgEl.addEventListener("error", function onErr() {
+                    if (imgEl.dataset.retriedLive === "1") return;
+                    imgEl.dataset.retriedLive = "1";
+                    const rawSrc = imgEl.getAttribute("src") || "";
+                    if (rawSrc && !/^https?:\/\//i.test(rawSrc)) {
+                        imgEl.src = `https://vivekvisuals.netlify.app/${rawSrc.replace(/^\/+/, "")}`;
+                    }
+                });
+            }
             const openItem = () => {
                 currentGalleryIndex = parseInt(item.getAttribute("data-index"), 10) || 0;
                 openViewer(currentGalleryIndex);
